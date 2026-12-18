@@ -365,16 +365,33 @@ P3 maintains the test ledger. P1 owns UI/media tests, P2 owns AI/evidence tests,
 
 ### P2 — AI & evidence logic
 
-- [ ] Transcript segmenter preserves word timestamps and low-confidence spans.
-- [ ] Context window retrieves frames before/during/after utterance; no same-second assumption.
-- [ ] Vision prompt reports visible facts, texture impressions and visibility limits only.
-- [ ] Six evidence labels are implemented; conflict/unknown is never silently resolved.
-- [ ] “Thoda sa” remains approximate; gestures never become grams/teaspoons.
-- [ ] Original-language quote is preserved; translation is secondary if present.
-- [ ] Gold annotations and mocked model tests are ready.
-- [ ] Output conforms to shared schema or fails safely after one repair attempt.
-- [ ] No custom training/fine-tuning during the hackathon.
+- [x] Transcript segmenter preserves word timestamps and low-confidence spans in the mock Transcribe batch path.
+- [x] Context window retrieves frames before/during/after utterance; no same-second assumption.
+- [x] Vision prompt reports visible facts, texture impressions and visibility limits only.
+- [x] Six evidence labels are implemented; conflict/unknown is never silently resolved.
+- [x] “Thoda sa” remains approximate; gestures never become grams/teaspoons.
+- [x] Original-language transcript text and word timings are preserved; no translation is substituted.
+- [x] Mock transcript/frame/observation fixtures and unit/system tests are ready.
+- [ ] Add rights-cleared clip-specific gold annotations and evaluate alignment; waiting for P1's demo clip/frame manifest and P4's real transcript output.
+- [ ] Adapt internal P2 records to P3's frozen shared schema and integrate its validation/repair flow; waiting for P3's contract and P4's worker interface. Malformed mock observations are currently rejected safely.
+- [x] No custom training/fine-tuning during the hackathon.
 - [ ] Stretch only: ambiguity triggers use completed/stable transcript evidence; deterministic policy controls question eligibility; cook answers remain separate from original speech and model observations.
+
+#### P2 progress and handoffs (2026-12-18)
+
+The independent mock reasoning engine is complete on `feat/ai-evidence-engine`. The current suite passes **34 unit tests and 1 mock system test**. Remaining integration work is waiting on named handoffs:
+
+| Work item | Status | Waiting on / next action |
+|---|---|---|
+| Mock segmenter, frame selector, vision prompt/parser, six-label classifier and quantity policy | **Complete** | Replace mock hints with actual clip/service data during integration. |
+| Canonical schema mapping and validator integration | **Pending** | P3 to publish frozen Pydantic/TypeScript schemas and validator interface; P2 then maps its internal records without changing shared schemas. |
+| Real frame-window evaluation and clip-specific gold annotations | **Pending** | P1 to provide the rights-cleared demo clip and frame manifest (`timestampMs`, `frameKey`, dimensions, quality labels and duration). |
+| Real Transcribe/Bedrock path and end-to-end alignment | **Pending** | P4 to provide actual Transcribe JSON and a working Bedrock/Strands adapter; only P4 configures AWS. |
+| ≥80% selected-event alignment target and full demo-clip evidence-linked steps | **Pending after handoffs** | P2 annotates/evaluates the real clip after P1/P3/P4 inputs are available; mock results do not count toward this target. |
+| Live Capture Companion | **Deferred stretch** | Out of the MVP; consider only after the T+24 gate and if release work remains on track. |
+| Pull request creation | **Blocked by integration permissions** | GitHub connector returned 403 when creating PRs. Feature branch is pushed; see the compare page in [the P2 progress report](docs/person-b-progress.md). |
+
+See [Person B progress report](docs/person-b-progress.md) for module interfaces, commit history, exact test commands/results and pending handoff details.
 
 ### P3 — Contracts, backend domain rules & QA
 
