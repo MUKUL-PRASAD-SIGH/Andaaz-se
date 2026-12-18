@@ -1,0 +1,23 @@
+{
+  "jobName": "fixture-hindi-cooking-clip",
+  "status": "COMPLETED",
+  "results": {
+    "language_code": "hi-IN",
+    "transcripts": [
+      {"transcript": "Thoda sa elaichi daal do. Ab gas band karo!"}
+    ],
+    "items": [
+      {"id": 0, "start_time": "0.10", "end_time": "0.45", "alternatives": [{"confidence": "0.99", "content": "Thoda"}], "type": "pronunciation"},
+      {"id": 1, "start_time": "0.46", "end_time": "0.64", "alternatives": [{"confidence": "0.95", "content": "sa"}], "type": "pronunciation"},
+      {"id": 2, "start_time": "0.64", "end_time": "1.15", "alternatives": [{"confidence": "0.62", "content": "elaichi"}], "type": "pronunciation"},
+      {"id": 3, "start_time": "1.20", "end_time": "1.48", "alternatives": [{"confidence": "0.91", "content": "daal"}], "type": "pronunciation"},
+      {"id": 4, "start_time": "1.50", "end_time": "1.75", "alternatives": [{"confidence": "0.92", "content": "do"}], "type": "pronunciation"},
+      {"id": 5, "alternatives": [{"confidence": "0.0", "content": "."}], "type": "punctuation"},
+      {"id": 6, "start_time": "3.60", "end_time": "3.90", "alternatives": [{"confidence": "0.98", "content": "Ab"}], "type": "pronunciation"},
+      {"id": 7, "start_time": "3.92", "end_time": "4.20", "alternatives": [{"confidence": "0.96", "content": "gas"}], "type": "pronunciation"},
+      {"id": 8, "start_time": "4.20", "end_time": "4.60", "alternatives": [{"confidence": "0.95", "content": "band"}], "type": "pronunciation"},
+      {"id": 9, "start_time": "4.62", "end_time": "5.10", "alternatives": [{"confidence": "0.98", "content": "karo"}], "type": "pronunciation"},
+      {"id": 10, "alternatives": [{"confidence": "0.0", "content": "!"}], "type": "punctuation"}
+    ]
+  }
+}
