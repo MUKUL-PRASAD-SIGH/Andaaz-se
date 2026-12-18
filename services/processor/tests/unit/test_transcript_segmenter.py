@@ -1,6 +1,6 @@
 import unittest
 
-from services.processor.transcript_segmenter import (
+from services.processor.transcript.segmenter import (
     TranscriptParseError,
     segment_transcribe_batch,
 )

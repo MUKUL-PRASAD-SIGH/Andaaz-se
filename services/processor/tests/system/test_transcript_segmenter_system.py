@@ -2,12 +2,12 @@ import json
 from pathlib import Path
 import unittest
 
-from services.processor.transcript_segmenter import segment_transcribe_batch
+from services.processor.transcript.segmenter import segment_transcribe_batch
 
 
 class TranscribeBatchSystemTests(unittest.TestCase):
     def test_raw_batch_fixture_becomes_reviewable_timed_segments(self):
-        fixture_path = Path(__file__).parents[1] / "fixtures" / "transcribe_batch_hindi.json"
+        fixture_path = Path(__file__).parents[2] / "fixtures" / "mock_transcript.json"
         raw_json = fixture_path.read_text(encoding="utf-8")
         payload = json.loads(raw_json)
         original_payload = json.dumps(payload, sort_keys=True)
