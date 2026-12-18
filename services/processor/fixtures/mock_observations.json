@@ -1,0 +1,14 @@
+[
+  {
+    "frameKey": "frame-cardamom",
+    "timestampMs": 1200,
+    "modelOutput": {
+      "visibleIngredients": ["cardamom"],
+      "visibleContainers": ["small bowl"],
+      "visibleAction": "sprinkling",
+      "textureCues": ["fine powder"],
+      "gestureClass": "PINCH",
+      "limitations": ["fingertips partly occluded"]
+    }
+  }
+]

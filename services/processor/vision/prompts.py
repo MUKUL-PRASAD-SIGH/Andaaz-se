@@ -4,17 +4,10 @@ from __future__ import annotations
 
 import json
 
+from services.processor.types import GestureClass
 
-GESTURE_CLASS_VALUES = (
-    "PINCH",
-    "SMALL_SPOON",
-    "LARGE_SPOON_OR_LADLE",
-    "HANDFUL",
-    "POUR",
-    "SPRINKLE",
-    "SCOOP",
-    "UNCLEAR",
-)
+
+GESTURE_CLASS_VALUES = tuple(gesture.value for gesture in GestureClass)
 
 OBSERVATION_SYSTEM_PROMPT = f"""You describe one supplied cooking frame for evidence review.
 Report only facts directly visible in this image. Do not use recipe expectations or

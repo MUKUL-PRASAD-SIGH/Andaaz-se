@@ -5,6 +5,7 @@ import unittest
 from services.processor.transcript.segmenter import segment_transcribe_batch
 from services.processor.alignment.frame_selector import select_frames
 from services.processor.vision.prompts import build_frame_prompt
+from services.processor.vision.observation_parser import parse_observation
 
 
 class TranscribeBatchSystemTests(unittest.TestCase):
@@ -46,6 +47,20 @@ class TranscribeBatchSystemTests(unittest.TestCase):
         )
         self.assertIn("frame-cardamom", frame_prompt)
         self.assertIn("1200 ms", frame_prompt)
+
+        observations_path = Path(__file__).parents[2] / "fixtures" / "mock_observations.json"
+        observation_fixtures = json.loads(observations_path.read_text(encoding="utf-8"))
+        raw_observation = next(
+            item for item in observation_fixtures
+            if item["frameKey"] == selection.frames[0].frame_key
+        )
+        observation = parse_observation(
+            raw_observation["modelOutput"],
+            frame_key=selection.frames[0].frame_key,
+            timestamp_ms=selection.frames[0].timestamp_ms,
+        )
+        self.assertEqual(observation.visible_action, "sprinkling")
+        self.assertEqual(observation.gesture_class.value, "PINCH")
 
 
 if __name__ == "__main__":
