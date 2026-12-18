@@ -4,6 +4,10 @@ import unittest
 
 from services.processor.transcript.segmenter import segment_transcribe_batch
 from services.processor.alignment.frame_selector import select_frames
+from services.processor.alignment.evidence_classifier import (
+    EvidenceSignals,
+    classify_evidence,
+)
 from services.processor.vision.prompts import build_frame_prompt
 from services.processor.vision.observation_parser import parse_observation
 
@@ -61,6 +65,19 @@ class TranscribeBatchSystemTests(unittest.TestCase):
         )
         self.assertEqual(observation.visible_action, "sprinkling")
         self.assertEqual(observation.gesture_class.value, "PINCH")
+
+        decision = classify_evidence(
+            EvidenceSignals(
+                speech_present=True,
+                visual_observable=True,
+                visual_evidence_present=True,
+                speech_visual_match=True,
+                transcript_refs=segments[0].raw_item_refs,
+                frame_refs=(observation.frame_key,),
+            )
+        )
+        self.assertEqual(decision.label.value, "CORROBORATED")
+        self.assertEqual(decision.frame_refs, ("frame-cardamom",))
 
 
 if __name__ == "__main__":

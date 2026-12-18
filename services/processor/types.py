@@ -3,6 +3,15 @@
 from enum import Enum
 
 
+class EvidenceLabel(str, Enum):
+    CORROBORATED = "CORROBORATED"
+    PARTIALLY_CORROBORATED = "PARTIALLY_CORROBORATED"
+    SPEECH_ONLY = "SPEECH_ONLY"
+    VISUAL_ONLY = "VISUAL_ONLY"
+    CONFLICT = "CONFLICT"
+    UNOBSERVABLE = "UNOBSERVABLE"
+
+
 class GestureClass(str, Enum):
     PINCH = "PINCH"
     SMALL_SPOON = "SMALL_SPOON"
