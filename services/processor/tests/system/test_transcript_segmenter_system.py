@@ -3,14 +3,17 @@ from pathlib import Path
 import unittest
 
 from services.processor.transcript.segmenter import segment_transcribe_batch
+from services.processor.alignment.frame_selector import select_frames
 
 
 class TranscribeBatchSystemTests(unittest.TestCase):
-    def test_raw_batch_fixture_becomes_reviewable_timed_segments(self):
+    def test_mock_transcript_and_frames_select_relevant_context(self):
         fixture_path = Path(__file__).parents[2] / "fixtures" / "mock_transcript.json"
         raw_json = fixture_path.read_text(encoding="utf-8")
         payload = json.loads(raw_json)
         original_payload = json.dumps(payload, sort_keys=True)
+        frames_path = Path(__file__).parents[2] / "fixtures" / "mock_frames.json"
+        frame_manifest = json.loads(frames_path.read_text(encoding="utf-8"))
 
         segments = segment_transcribe_batch(payload, language_code="hi-IN")
 
@@ -25,6 +28,16 @@ class TranscribeBatchSystemTests(unittest.TestCase):
         self.assertEqual(segments[1].text, "Ab gas band karo!")
         self.assertEqual((segments[1].start_ms, segments[1].end_ms), (3600, 5100))
         self.assertEqual(segments[1].language_code, "hi-IN")
+
+        selection = select_frames(
+            segments[0].start_ms,
+            segments[0].end_ms,
+            frame_manifest,
+            semantic_query_terms=["cardamom", "sprinkle"],
+            frame_semantics={"frame-cardamom": ["cardamom", "sprinkle"]},
+        )
+        self.assertEqual((selection.window_start_ms, selection.window_end_ms), (0, 9750))
+        self.assertEqual(selection.frames[0].frame_key, "frame-cardamom")
 
 
 if __name__ == "__main__":
