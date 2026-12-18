@@ -1,0 +1,1371 @@
+openapi: 3.1.0
+info:
+  title: Andaaz Se Session & Evidence Recipe API
+  version: 1.0.0
+  description: Frozen P3 integration contract for Andaaz Se (T+2 gate). Supports rights-gated
+    upload, asynchronous processing status, evidence-linked recipe retrieval, optimistic-locked
+    step edits, and deletion.
+servers:
+- url: http://127.0.0.1:8000
+  description: Local P3 mock API server
+- url: https://api.andaaz-se.example.invalid
+  description: P4 API Gateway target
+components:
+  securitySchemes:
+    SessionTokenAuth:
+      type: apiKey
+      in: header
+      name: X-Session-Token
+      description: Short-lived per-session ownership token returned by POST /v1/sessions
+  schemas:
+    ApiErrorResponse:
+      additionalProperties: false
+      description: Uniform safe error envelope returned on 4xx/5xx API responses.
+      properties:
+        error:
+          $ref: '#/components/schemas/SafeError'
+      required:
+      - error
+      title: ApiErrorResponse
+      type: object
+    CompleteUploadRequest:
+      additionalProperties: false
+      description: POST /v1/sessions/{id}/complete request payload with frame manifest.
+      properties:
+        sourceVideoKey:
+          maxLength: 512
+          minLength: 5
+          title: Sourcevideokey
+          type: string
+        durationSec:
+          exclusiveMinimum: 0.0
+          title: Durationsec
+          type: number
+        hasAudio:
+          default: true
+          title: Hasaudio
+          type: boolean
+        frames:
+          items:
+            $ref: '#/components/schemas/Frame'
+          maxItems: 50
+          title: Frames
+          type: array
+      required:
+      - sourceVideoKey
+      - durationSec
+      title: CompleteUploadRequest
+      type: object
+    CompleteUploadResponse:
+      additionalProperties: false
+      description: POST /v1/sessions/{id}/complete response payload.
+      properties:
+        sessionId:
+          title: Sessionid
+          type: string
+        status:
+          $ref: '#/components/schemas/ProcessingStatus'
+        jobId:
+          title: Jobid
+          type: string
+        acceptedFrameCount:
+          minimum: 0
+          title: Acceptedframecount
+          type: integer
+      required:
+      - sessionId
+      - status
+      - jobId
+      - acceptedFrameCount
+      title: CompleteUploadResponse
+      type: object
+    CreateSessionRequest:
+      additionalProperties: false
+      description: POST /v1/sessions request payload.
+      properties:
+        languageCode:
+          maxLength: 20
+          minLength: 2
+          title: Languagecode
+          type: string
+        rightsType:
+          $ref: '#/components/schemas/RightsType'
+        consentConfirmed:
+          title: Consentconfirmed
+          type: boolean
+        sourceUrl:
+          anyOf:
+          - maxLength: 1000
+            type: string
+          - type: 'null'
+          default: null
+          title: Sourceurl
+        attributionText:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Attributiontext
+        retentionDays:
+          default: 30
+          maximum: 90
+          minimum: 1
+          title: Retentiondays
+          type: integer
+      required:
+      - languageCode
+      - rightsType
+      - consentConfirmed
+      title: CreateSessionRequest
+      type: object
+    CreateSessionResponse:
+      additionalProperties: false
+      description: POST /v1/sessions response payload.
+      properties:
+        sessionId:
+          title: Sessionid
+          type: string
+        ownerToken:
+          title: Ownertoken
+          type: string
+        status:
+          $ref: '#/components/schemas/ProcessingStatus'
+        languageCode:
+          $ref: '#/components/schemas/SupportedLanguage'
+        retentionUntil:
+          format: date-time
+          title: Retentionuntil
+          type: string
+        createdAt:
+          format: date-time
+          title: Createdat
+          type: string
+      required:
+      - sessionId
+      - ownerToken
+      - status
+      - languageCode
+      - retentionUntil
+      - createdAt
+      title: CreateSessionResponse
+      type: object
+    DeleteSessionResponse:
+      additionalProperties: false
+      description: DELETE /v1/sessions/{id} response payload.
+      properties:
+        sessionId:
+          title: Sessionid
+          type: string
+        status:
+          $ref: '#/components/schemas/ProcessingStatus'
+        deletedObjectsCount:
+          minimum: 0
+          title: Deletedobjectscount
+          type: integer
+        message:
+          title: Message
+          type: string
+      required:
+      - sessionId
+      - status
+      - deletedObjectsCount
+      - message
+      title: DeleteSessionResponse
+      type: object
+    ErrorCode:
+      description: User-safe structured error codes exposed via GET /v1/sessions/{id}
+        and API errors.
+      enum:
+      - INVALID_MEDIA
+      - NO_AUDIO_TRACK
+      - NO_USABLE_FRAMES
+      - UNSUPPORTED_LANGUAGE
+      - RIGHTS_OR_CONSENT_MISSING
+      - PERMISSION_DENIED
+      - INVALID_STATE_TRANSITION
+      - VERSION_CONFLICT
+      - MALFORMED_MODEL_OUTPUT
+      - TRANSCRIBE_FAILED
+      - BEDROCK_THROTTLED
+      - UPSTREAM_TIMEOUT
+      - CLEANUP_FAILED
+      - NOT_FOUND
+      - VALIDATION_ERROR
+      title: ErrorCode
+      type: string
+    EvidenceLabel:
+      description: Six-state speech-to-visual alignment evidence classification.
+      enum:
+      - CORROBORATED
+      - PARTIALLY_CORROBORATED
+      - SPEECH_ONLY
+      - VISUAL_ONLY
+      - CONFLICT
+      - UNOBSERVABLE
+      title: EvidenceLabel
+      type: string
+    Frame:
+      additionalProperties: false
+      description: Browser-sampled timestamped JPEG frame entry.
+      properties:
+        timestampMs:
+          minimum: 0
+          title: Timestampms
+          type: integer
+        frameKey:
+          maxLength: 512
+          minLength: 5
+          title: Framekey
+          type: string
+        width:
+          exclusiveMinimum: 0
+          maximum: 4096
+          title: Width
+          type: integer
+        height:
+          exclusiveMinimum: 0
+          maximum: 4096
+          title: Height
+          type: integer
+        qualityLabel:
+          $ref: '#/components/schemas/FrameQualityLabel'
+        checksum:
+          maxLength: 128
+          minLength: 8
+          title: Checksum
+          type: string
+        orientation:
+          anyOf:
+          - $ref: '#/components/schemas/FrameOrientation'
+          - type: 'null'
+          default: null
+        seekStatus:
+          $ref: '#/components/schemas/FrameSeekStatus'
+          default: OK
+      required:
+      - timestampMs
+      - frameKey
+      - width
+      - height
+      - qualityLabel
+      - checksum
+      title: Frame
+      type: object
+    FrameOrientation:
+      description: Normalized orientation of a video frame.
+      enum:
+      - landscape
+      - portrait
+      - square
+      title: FrameOrientation
+      type: string
+    FrameQualityLabel:
+      description: Quality classification recorded during browser frame sampling or
+        vision inspection.
+      enum:
+      - GOOD
+      - BLURRY
+      - DARK
+      - OCCLUDED
+      - LOW_RES
+      - UNUSABLE
+      title: FrameQualityLabel
+      type: string
+    FrameSeekStatus:
+      description: Result of browser video seek during keyframe extraction.
+      enum:
+      - OK
+      - SEEK_FALLBACK
+      - FAILED
+      title: FrameSeekStatus
+      type: string
+    GestureClass:
+      description: Observable cooking gesture classes; never mapped to standardized
+        volumes/weights.
+      enum:
+      - PINCH
+      - SMALL_SPOON
+      - LARGE_SPOON_LADLE
+      - HANDFUL
+      - POUR
+      - SPRINKLE
+      - SCOOP
+      - UNCLEAR
+      - NONE
+      title: GestureClass
+      type: string
+    Observation:
+      additionalProperties: false
+      description: Factual visual evidence extracted from selected timestamped frames.
+      properties:
+        observationId:
+          maxLength: 128
+          minLength: 2
+          title: Observationid
+          type: string
+        frameRefs:
+          items:
+            type: string
+          minItems: 1
+          title: Framerefs
+          type: array
+        visibleIngredients:
+          items:
+            type: string
+          title: Visibleingredients
+          type: array
+        visibleAction:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Visibleaction
+        textureCue:
+          anyOf:
+          - maxLength: 300
+            type: string
+          - type: 'null'
+          default: null
+          title: Texturecue
+        gestureClass:
+          $ref: '#/components/schemas/GestureClass'
+          default: NONE
+        limitations:
+          items:
+            type: string
+          title: Limitations
+          type: array
+        timestampWindowStartMs:
+          minimum: 0
+          title: Timestampwindowstartms
+          type: integer
+        timestampWindowEndMs:
+          minimum: 0
+          title: Timestampwindowendms
+          type: integer
+        rawModelOutputRef:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Rawmodeloutputref
+      required:
+      - observationId
+      - frameRefs
+      - timestampWindowStartMs
+      - timestampWindowEndMs
+      title: Observation
+      type: object
+    PatchStepRequest:
+      additionalProperties: false
+      description: PATCH /v1/sessions/{id}/steps/{stepId} request payload with optimistic
+        concurrency.
+      properties:
+        action:
+          $ref: '#/components/schemas/StepPatchAction'
+          default: EDIT
+        expectedVersion:
+          minimum: 1
+          title: Expectedversion
+          type: integer
+        instruction:
+          anyOf:
+          - maxLength: 2000
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Instruction
+        quantity:
+          anyOf:
+          - $ref: '#/components/schemas/Quantity'
+          - type: 'null'
+          default: null
+        cue:
+          anyOf:
+          - maxLength: 400
+            type: string
+          - type: 'null'
+          default: null
+          title: Cue
+        evidenceLabel:
+          anyOf:
+          - $ref: '#/components/schemas/EvidenceLabel'
+          - type: 'null'
+          default: null
+        flagReason:
+          anyOf:
+          - maxLength: 400
+            type: string
+          - type: 'null'
+          default: null
+          title: Flagreason
+        mergeTargetStepIds:
+          items:
+            type: string
+          title: Mergetargetstepids
+          type: array
+        splitInstructions:
+          items:
+            type: string
+          title: Splitinstructions
+          type: array
+      required:
+      - expectedVersion
+      title: PatchStepRequest
+      type: object
+    PatchStepResponse:
+      additionalProperties: false
+      description: PATCH /v1/sessions/{id}/steps/{stepId} response payload.
+      properties:
+        sessionId:
+          title: Sessionid
+          type: string
+        draftVersion:
+          minimum: 1
+          title: Draftversion
+          type: integer
+        sessionStatus:
+          $ref: '#/components/schemas/ProcessingStatus'
+        updatedSteps:
+          items:
+            $ref: '#/components/schemas/RecipeStep'
+          title: Updatedsteps
+          type: array
+      required:
+      - sessionId
+      - draftVersion
+      - sessionStatus
+      - updatedSteps
+      title: PatchStepResponse
+      type: object
+    ProcessingJobRecord:
+      additionalProperties: false
+      description: Idempotent background job tracker keyed deterministically by sessionId
+        + stage + attempt.
+      properties:
+        jobId:
+          maxLength: 256
+          minLength: 4
+          title: Jobid
+          type: string
+        sessionId:
+          title: Sessionid
+          type: string
+        stage:
+          $ref: '#/components/schemas/ProcessingStatus'
+        attempt:
+          minimum: 1
+          title: Attempt
+          type: integer
+        status:
+          pattern: ^(PENDING|RUNNING|SUCCEEDED|FAILED|CANCELLED)$
+          title: Status
+          type: string
+        targetDraftVersion:
+          default: 0
+          minimum: 0
+          title: Targetdraftversion
+          type: integer
+        createdAt:
+          format: date-time
+          title: Createdat
+          type: string
+        updatedAt:
+          format: date-time
+          title: Updatedat
+          type: string
+      required:
+      - jobId
+      - sessionId
+      - stage
+      - attempt
+      - status
+      title: ProcessingJobRecord
+      type: object
+    ProcessingStatus:
+      description: Canonical session processing lifecycle states.
+      enum:
+      - CREATED
+      - UPLOADING
+      - READY_TO_PROCESS
+      - TRANSCRIBING
+      - TRANSCRIBED
+      - ANALYZING
+      - DRAFT_READY
+      - REVIEW_REQUIRED
+      - APPROVED
+      - EXPORTED
+      - FAILED_TRANSCRIPTION
+      - FAILED_ANALYSIS
+      - DELETING
+      - DELETED
+      - CLEANUP_RETRY
+      title: ProcessingStatus
+      type: string
+    Quantity:
+      additionalProperties: false
+      description: Truthful quantity representation enforcing no ungrounded numeric
+        conversions.
+      properties:
+        spokenText:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Spokentext
+        normalizedValue:
+          anyOf:
+          - exclusiveMinimum: 0.0
+            type: number
+          - type: 'null'
+          default: null
+          title: Normalizedvalue
+        unit:
+          anyOf:
+          - maxLength: 64
+            type: string
+          - type: 'null'
+          default: null
+          title: Unit
+        exactness:
+          $ref: '#/components/schemas/QuantityExactness'
+          default: UNSPECIFIED
+      title: Quantity
+      type: object
+    QuantityExactness:
+      description: Controls when numeric value and unit may be populated.
+      enum:
+      - APPROXIMATE
+      - SPOKEN_NONSTANDARD_VESSEL
+      - GESTURE_ONLY
+      - MEASURED_SPOKEN
+      - HUMAN_ENTERED
+      - UNSPECIFIED
+      title: QuantityExactness
+      type: string
+    RawServiceArtifact:
+      additionalProperties: false
+      description: Auditable storage record separating raw Transcribe/Bedrock payloads
+        from UI state.
+      properties:
+        artifactId:
+          maxLength: 128
+          minLength: 2
+          title: Artifactid
+          type: string
+        sessionId:
+          maxLength: 128
+          minLength: 4
+          title: Sessionid
+          type: string
+        service:
+          maxLength: 64
+          minLength: 2
+          title: Service
+          type: string
+        storageKey:
+          maxLength: 512
+          minLength: 5
+          title: Storagekey
+          type: string
+        jobId:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Jobid
+        attempt:
+          default: 1
+          minimum: 1
+          title: Attempt
+          type: integer
+        createdAt:
+          format: date-time
+          title: Createdat
+          type: string
+        schemaValid:
+          default: true
+          title: Schemavalid
+          type: boolean
+        rawPayloadSha256:
+          maxLength: 128
+          minLength: 16
+          title: Rawpayloadsha256
+          type: string
+      required:
+      - artifactId
+      - sessionId
+      - service
+      - storageKey
+      - rawPayloadSha256
+      title: RawServiceArtifact
+      type: object
+    RecipeDocument:
+      additionalProperties: false
+      description: Derived recipe payload returned by GET /v1/sessions/{id}/recipe.
+      properties:
+        sessionId:
+          title: Sessionid
+          type: string
+        status:
+          $ref: '#/components/schemas/ProcessingStatus'
+        languageCode:
+          $ref: '#/components/schemas/SupportedLanguage'
+        draftVersion:
+          minimum: 0
+          title: Draftversion
+          type: integer
+        attributionText:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Attributiontext
+        rightsType:
+          $ref: '#/components/schemas/RightsType'
+        transcriptSpans:
+          items:
+            $ref: '#/components/schemas/TranscriptSpan'
+          title: Transcriptspans
+          type: array
+        frames:
+          items:
+            $ref: '#/components/schemas/Frame'
+          title: Frames
+          type: array
+        observations:
+          items:
+            $ref: '#/components/schemas/Observation'
+          title: Observations
+          type: array
+        steps:
+          items:
+            $ref: '#/components/schemas/RecipeStep'
+          title: Steps
+          type: array
+        unverifiedNotice:
+          default: AI draft grounded in video/speech evidence. Review uncertain steps
+            before cooking.
+          title: Unverifiednotice
+          type: string
+      required:
+      - sessionId
+      - status
+      - languageCode
+      - draftVersion
+      - rightsType
+      title: RecipeDocument
+      type: object
+    RecipeStep:
+      additionalProperties: false
+      description: Evidence-linked, versioned recipe instruction step.
+      properties:
+        stepId:
+          maxLength: 128
+          minLength: 2
+          title: Stepid
+          type: string
+        order:
+          minimum: 1
+          title: Order
+          type: integer
+        instruction:
+          maxLength: 2000
+          minLength: 1
+          title: Instruction
+          type: string
+        sourceLanguageQuote:
+          anyOf:
+          - maxLength: 2000
+            type: string
+          - type: 'null'
+          default: null
+          title: Sourcelanguagequote
+        transcriptRefs:
+          items:
+            type: string
+          title: Transcriptrefs
+          type: array
+        frameRefs:
+          items:
+            type: string
+          title: Framerefs
+          type: array
+        observationRefs:
+          items:
+            type: string
+          title: Observationrefs
+          type: array
+        evidenceLabel:
+          $ref: '#/components/schemas/EvidenceLabel'
+        evidenceReason:
+          maxLength: 500
+          minLength: 1
+          title: Evidencereason
+          type: string
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        cue:
+          anyOf:
+          - maxLength: 400
+            type: string
+          - type: 'null'
+          default: null
+          title: Cue
+        gestureClass:
+          anyOf:
+          - $ref: '#/components/schemas/GestureClass'
+          - type: 'null'
+          default: null
+        startMs:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Startms
+        endMs:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Endms
+        reviewStatus:
+          $ref: '#/components/schemas/ReviewStatus'
+          default: DRAFT
+        origin:
+          $ref: '#/components/schemas/StepOrigin'
+          default: AI_GENERATED
+        version:
+          default: 1
+          minimum: 1
+          title: Version
+          type: integer
+        isFlagged:
+          default: false
+          title: Isflagged
+          type: boolean
+        flagReason:
+          anyOf:
+          - maxLength: 400
+            type: string
+          - type: 'null'
+          default: null
+          title: Flagreason
+        mergedFromStepIds:
+          items:
+            type: string
+          title: Mergedfromstepids
+          type: array
+        splitFromStepId:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Splitfromstepid
+        lastEditedBy:
+          default: AI
+          title: Lasteditedby
+          type: string
+        updatedAt:
+          format: date-time
+          title: Updatedat
+          type: string
+      required:
+      - stepId
+      - order
+      - instruction
+      - evidenceLabel
+      - evidenceReason
+      title: RecipeStep
+      type: object
+    ReviewStatus:
+      description: Human-in-the-loop review state for a recipe step.
+      enum:
+      - DRAFT
+      - NEEDS_REVIEW
+      - APPROVED
+      - FLAGGED
+      title: ReviewStatus
+      type: string
+    RightsType:
+      description: Source video rights classification required before processing.
+      enum:
+      - own
+      - creator_permission
+      - licensed
+      title: RightsType
+      type: string
+    SafeError:
+      additionalProperties: false
+      description: User-safe error descriptor containing no raw transcript, media,
+        or secret data.
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          maxLength: 500
+          minLength: 1
+          title: Message
+          type: string
+        retryable:
+          title: Retryable
+          type: boolean
+        stage:
+          anyOf:
+          - $ref: '#/components/schemas/ProcessingStatus'
+          - type: 'null'
+          default: null
+        occurredAt:
+          format: date-time
+          title: Occurredat
+          type: string
+      required:
+      - code
+      - message
+      - retryable
+      title: SafeError
+      type: object
+    Session:
+      additionalProperties: false
+      description: Primary recipe processing session record.
+      properties:
+        sessionId:
+          maxLength: 128
+          minLength: 4
+          title: Sessionid
+          type: string
+        ownerId:
+          maxLength: 128
+          minLength: 3
+          title: Ownerid
+          type: string
+        status:
+          $ref: '#/components/schemas/ProcessingStatus'
+          default: CREATED
+        languageCode:
+          $ref: '#/components/schemas/SupportedLanguage'
+        sourceVideoKey:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Sourcevideokey
+        durationSec:
+          anyOf:
+          - minimum: 0.0
+            type: number
+          - type: 'null'
+          default: null
+          title: Durationsec
+        rightsType:
+          $ref: '#/components/schemas/RightsType'
+        sourceUrl:
+          anyOf:
+          - maxLength: 1000
+            type: string
+          - type: 'null'
+          default: null
+          title: Sourceurl
+        attributionText:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Attributiontext
+        consentConfirmed:
+          title: Consentconfirmed
+          type: boolean
+        createdAt:
+          format: date-time
+          title: Createdat
+          type: string
+        updatedAt:
+          format: date-time
+          title: Updatedat
+          type: string
+        retentionUntil:
+          format: date-time
+          title: Retentionuntil
+          type: string
+        activeJobId:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Activejobid
+        draftVersion:
+          default: 0
+          minimum: 0
+          title: Draftversion
+          type: integer
+        frameCount:
+          default: 0
+          maximum: 50
+          minimum: 0
+          title: Framecount
+          type: integer
+        hasAudio:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          default: null
+          title: Hasaudio
+        error:
+          anyOf:
+          - $ref: '#/components/schemas/SafeError'
+          - type: 'null'
+          default: null
+        deletedAt:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Deletedat
+      required:
+      - sessionId
+      - ownerId
+      - languageCode
+      - rightsType
+      - consentConfirmed
+      - retentionUntil
+      title: Session
+      type: object
+    SessionStatusResponse:
+      additionalProperties: false
+      description: GET /v1/sessions/{id} response payload.
+      properties:
+        sessionId:
+          title: Sessionid
+          type: string
+        status:
+          $ref: '#/components/schemas/ProcessingStatus'
+        stageProgressPct:
+          maximum: 100
+          minimum: 0
+          title: Stageprogresspct
+          type: integer
+        languageCode:
+          $ref: '#/components/schemas/SupportedLanguage'
+        rightsType:
+          $ref: '#/components/schemas/RightsType'
+        attributionText:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Attributiontext
+        consentConfirmed:
+          title: Consentconfirmed
+          type: boolean
+        durationSec:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Durationsec
+        frameCount:
+          minimum: 0
+          title: Framecount
+          type: integer
+        draftVersion:
+          minimum: 0
+          title: Draftversion
+          type: integer
+        activeJobId:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Activejobid
+        error:
+          anyOf:
+          - $ref: '#/components/schemas/SafeError'
+          - type: 'null'
+          default: null
+        createdAt:
+          format: date-time
+          title: Createdat
+          type: string
+        updatedAt:
+          format: date-time
+          title: Updatedat
+          type: string
+        retentionUntil:
+          format: date-time
+          title: Retentionuntil
+          type: string
+      required:
+      - sessionId
+      - status
+      - stageProgressPct
+      - languageCode
+      - rightsType
+      - consentConfirmed
+      - frameCount
+      - draftVersion
+      - createdAt
+      - updatedAt
+      - retentionUntil
+      title: SessionStatusResponse
+      type: object
+    StepOrigin:
+      description: Distinguishes model-derived evidence steps from editor-added steps.
+      enum:
+      - AI_GENERATED
+      - EDITOR_ADDED
+      title: StepOrigin
+      type: string
+    StepPatchAction:
+      description: Supported step mutation operations on PATCH /v1/sessions/{id}/steps/{stepId}.
+      enum:
+      - EDIT
+      - APPROVE
+      - FLAG
+      - MERGE
+      - SPLIT
+      - ADD_EDITOR_STEP
+      title: StepPatchAction
+      type: string
+    SupportedLanguage:
+      description: MVP supported primary narration languages.
+      enum:
+      - hi-IN
+      - en-IN
+      title: SupportedLanguage
+      type: string
+    TranscriptSpan:
+      additionalProperties: false
+      description: Utterance-level spoken segment linked to raw Transcribe items.
+      properties:
+        spanId:
+          maxLength: 128
+          minLength: 2
+          title: Spanid
+          type: string
+        text:
+          maxLength: 2000
+          minLength: 1
+          title: Text
+          type: string
+        startMs:
+          minimum: 0
+          title: Startms
+          type: integer
+        endMs:
+          minimum: 0
+          title: Endms
+          type: integer
+        wordConfidence:
+          maximum: 1.0
+          minimum: 0.0
+          title: Wordconfidence
+          type: number
+        languageCode:
+          $ref: '#/components/schemas/SupportedLanguage'
+        rawItemRef:
+          maxLength: 256
+          minLength: 1
+          title: Rawitemref
+          type: string
+        words:
+          items:
+            $ref: '#/components/schemas/TranscriptWord'
+          title: Words
+          type: array
+        hasLowConfidenceWords:
+          default: false
+          title: Haslowconfidencewords
+          type: boolean
+      required:
+      - spanId
+      - text
+      - startMs
+      - endMs
+      - wordConfidence
+      - languageCode
+      - rawItemRef
+      title: TranscriptSpan
+      type: object
+    TranscriptWord:
+      additionalProperties: false
+      description: Word-level timing and confidence preserved verbatim from Amazon
+        Transcribe.
+      properties:
+        word:
+          maxLength: 200
+          minLength: 1
+          title: Word
+          type: string
+        startMs:
+          minimum: 0
+          title: Startms
+          type: integer
+        endMs:
+          minimum: 0
+          title: Endms
+          type: integer
+        confidence:
+          maximum: 1.0
+          minimum: 0.0
+          title: Confidence
+          type: number
+        isLowConfidence:
+          title: Islowconfidence
+          type: boolean
+        rawItemRef:
+          maxLength: 200
+          minLength: 1
+          title: Rawitemref
+          type: string
+      required:
+      - word
+      - startMs
+      - endMs
+      - confidence
+      - isLowConfidence
+      - rawItemRef
+      title: TranscriptWord
+      type: object
+    UploadAssetType:
+      description: Asset categories accepted by POST /v1/sessions/{id}/upload-url.
+      enum:
+      - VIDEO
+      - FRAME
+      title: UploadAssetType
+      type: string
+    UploadUrlRequest:
+      additionalProperties: false
+      description: POST /v1/sessions/{id}/upload-url request payload.
+      properties:
+        assetType:
+          $ref: '#/components/schemas/UploadAssetType'
+        fileName:
+          maxLength: 180
+          minLength: 1
+          title: Filename
+          type: string
+        contentType:
+          enum:
+          - video/mp4
+          - image/jpeg
+          title: Contenttype
+          type: string
+        contentLengthBytes:
+          exclusiveMinimum: 0
+          maximum: 250000000
+          title: Contentlengthbytes
+          type: integer
+        timestampMs:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Timestampms
+      required:
+      - assetType
+      - fileName
+      - contentType
+      - contentLengthBytes
+      title: UploadUrlRequest
+      type: object
+    UploadUrlResponse:
+      additionalProperties: false
+      description: POST /v1/sessions/{id}/upload-url short-lived object-scoped presigned
+        URL.
+      properties:
+        objectKey:
+          title: Objectkey
+          type: string
+        uploadUrl:
+          title: Uploadurl
+          type: string
+        method:
+          const: PUT
+          default: PUT
+          title: Method
+          type: string
+        expiresAt:
+          format: date-time
+          title: Expiresat
+          type: string
+        requiredHeaders:
+          additionalProperties:
+            type: string
+          title: Requiredheaders
+          type: object
+      required:
+      - objectKey
+      - uploadUrl
+      - expiresAt
+      title: UploadUrlResponse
+      type: object
+paths:
+  /v1/sessions:
+    post:
+      operationId: createSession
+      summary: Create a recipe session with language, rights, and consent metadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateSessionResponse'
+        '400': &id001
+          description: User-safe structured API error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '422': *id001
+  /v1/sessions/{id}/upload-url:
+    post:
+      operationId: createUploadUrl
+      summary: Generate a short-lived, object-scoped upload URL for one video or frame
+      security: &id002
+      - SessionTokenAuth: []
+      parameters:
+      - &id003
+        name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Unique session identifier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRequest'
+      responses:
+        '200':
+          description: Scoped presigned upload URL issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlResponse'
+        '400': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+  /v1/sessions/{id}/complete:
+    post:
+      operationId: completeUpload
+      summary: Validate video key and frame manifest and start async processing
+      security: *id002
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteUploadRequest'
+      responses:
+        '202':
+          description: Upload validated; asynchronous processing accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompleteUploadResponse'
+        '400': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+  /v1/sessions/{id}:
+    get:
+      operationId: getSessionStatus
+      summary: Read session stage, progress, and safe error metadata
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Session status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionStatusResponse'
+        '403': *id001
+        '404': *id001
+    delete:
+      operationId: deleteSession
+      summary: Delete source media, derived artifacts, and session metadata
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Session and artifacts deleted or cleanup scheduled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteSessionResponse'
+        '403': *id001
+        '404': *id001
+        '409': *id001
+  /v1/sessions/{id}/recipe:
+    get:
+      operationId: getRecipe
+      summary: Read validated recipe steps, observations, transcript spans, and frames
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Validated evidence-linked recipe document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeDocument'
+        '403': *id001
+        '404': *id001
+        '409': *id001
+  /v1/sessions/{id}/steps/{stepId}:
+    patch:
+      operationId: patchStep
+      summary: Edit, approve, flag, merge, split, or add a recipe step with optimistic
+        locking
+      security: *id002
+      parameters:
+      - *id003
+      - name: stepId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Target stepId or 'new' for ADD_EDITOR_STEP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchStepRequest'
+      responses:
+        '200':
+          description: Step mutation persisted with bumped version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatchStepResponse'
+        '400': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001

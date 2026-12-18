@@ -1,0 +1,140 @@
+/**
+ * Canonical enumerations shared across P1 (frontend), P2 (AI), P3 (contracts/QA), and P4 (AWS).
+ * Keep in exact lockstep with packages/shared/python/andaaz_shared/enums.py.
+ */
+
+export enum SupportedLanguage {
+  HI_IN = "hi-IN",
+  EN_IN = "en-IN",
+}
+
+export enum RightsType {
+  OWN = "own",
+  CREATOR_PERMISSION = "creator_permission",
+  LICENSED = "licensed",
+}
+
+export enum ProcessingStatus {
+  CREATED = "CREATED",
+  UPLOADING = "UPLOADING",
+  READY_TO_PROCESS = "READY_TO_PROCESS",
+  TRANSCRIBING = "TRANSCRIBING",
+  TRANSCRIBED = "TRANSCRIBED",
+  ANALYZING = "ANALYZING",
+  DRAFT_READY = "DRAFT_READY",
+  REVIEW_REQUIRED = "REVIEW_REQUIRED",
+  APPROVED = "APPROVED",
+  EXPORTED = "EXPORTED",
+  FAILED_TRANSCRIPTION = "FAILED_TRANSCRIPTION",
+  FAILED_ANALYSIS = "FAILED_ANALYSIS",
+  DELETING = "DELETING",
+  DELETED = "DELETED",
+  CLEANUP_RETRY = "CLEANUP_RETRY",
+}
+
+export enum EvidenceLabel {
+  CORROBORATED = "CORROBORATED",
+  PARTIALLY_CORROBORATED = "PARTIALLY_CORROBORATED",
+  SPEECH_ONLY = "SPEECH_ONLY",
+  VISUAL_ONLY = "VISUAL_ONLY",
+  CONFLICT = "CONFLICT",
+  UNOBSERVABLE = "UNOBSERVABLE",
+}
+
+export enum GestureClass {
+  PINCH = "PINCH",
+  SMALL_SPOON = "SMALL_SPOON",
+  LARGE_SPOON_LADLE = "LARGE_SPOON_LADLE",
+  HANDFUL = "HANDFUL",
+  POUR = "POUR",
+  SPRINKLE = "SPRINKLE",
+  SCOOP = "SCOOP",
+  UNCLEAR = "UNCLEAR",
+  NONE = "NONE",
+}
+
+export enum QuantityExactness {
+  APPROXIMATE = "APPROXIMATE",
+  SPOKEN_NONSTANDARD_VESSEL = "SPOKEN_NONSTANDARD_VESSEL",
+  GESTURE_ONLY = "GESTURE_ONLY",
+  MEASURED_SPOKEN = "MEASURED_SPOKEN",
+  HUMAN_ENTERED = "HUMAN_ENTERED",
+  UNSPECIFIED = "UNSPECIFIED",
+}
+
+export enum ReviewStatus {
+  DRAFT = "DRAFT",
+  NEEDS_REVIEW = "NEEDS_REVIEW",
+  APPROVED = "APPROVED",
+  FLAGGED = "FLAGGED",
+}
+
+export enum StepOrigin {
+  AI_GENERATED = "AI_GENERATED",
+  EDITOR_ADDED = "EDITOR_ADDED",
+}
+
+export enum FrameQualityLabel {
+  GOOD = "GOOD",
+  BLURRY = "BLURRY",
+  DARK = "DARK",
+  OCCLUDED = "OCCLUDED",
+  LOW_RES = "LOW_RES",
+  UNUSABLE = "UNUSABLE",
+}
+
+export enum FrameSeekStatus {
+  OK = "OK",
+  SEEK_FALLBACK = "SEEK_FALLBACK",
+  FAILED = "FAILED",
+}
+
+export enum FrameOrientation {
+  LANDSCAPE = "landscape",
+  PORTRAIT = "portrait",
+  SQUARE = "square",
+}
+
+export enum UploadAssetType {
+  VIDEO = "VIDEO",
+  FRAME = "FRAME",
+}
+
+export enum S3Prefix {
+  INCOMING = "incoming/",
+  FRAMES = "frames/",
+  TRANSCRIPTS = "transcripts/",
+  EXPORTS = "exports/",
+}
+
+export enum StepPatchAction {
+  EDIT = "EDIT",
+  APPROVE = "APPROVE",
+  FLAG = "FLAG",
+  MERGE = "MERGE",
+  SPLIT = "SPLIT",
+  ADD_EDITOR_STEP = "ADD_EDITOR_STEP",
+}
+
+export enum ExportFormat {
+  HTML = "html",
+  MARKDOWN = "markdown",
+}
+
+export enum ErrorCode {
+  INVALID_MEDIA = "INVALID_MEDIA",
+  NO_AUDIO_TRACK = "NO_AUDIO_TRACK",
+  NO_USABLE_FRAMES = "NO_USABLE_FRAMES",
+  UNSUPPORTED_LANGUAGE = "UNSUPPORTED_LANGUAGE",
+  RIGHTS_OR_CONSENT_MISSING = "RIGHTS_OR_CONSENT_MISSING",
+  PERMISSION_DENIED = "PERMISSION_DENIED",
+  INVALID_STATE_TRANSITION = "INVALID_STATE_TRANSITION",
+  VERSION_CONFLICT = "VERSION_CONFLICT",
+  MALFORMED_MODEL_OUTPUT = "MALFORMED_MODEL_OUTPUT",
+  TRANSCRIBE_FAILED = "TRANSCRIBE_FAILED",
+  BEDROCK_THROTTLED = "BEDROCK_THROTTLED",
+  UPSTREAM_TIMEOUT = "UPSTREAM_TIMEOUT",
+  CLEANUP_FAILED = "CLEANUP_FAILED",
+  NOT_FOUND = "NOT_FOUND",
+  VALIDATION_ERROR = "VALIDATION_ERROR",
+}

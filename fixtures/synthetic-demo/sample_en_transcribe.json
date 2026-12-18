@@ -1,0 +1,31 @@
+{
+  "jobName": "andaaz-synth-en-001",
+  "accountId": "000000000000",
+  "status": "COMPLETED",
+  "results": {
+    "language_code": "en-IN",
+    "transcripts": [
+      {
+        "transcript": "Heat two spoons of ghee and stir gently. Add thoda sa elaichi powder."
+      }
+    ],
+    "items": [
+      {"start_time": "1.00", "end_time": "1.35", "alternatives": [{"confidence": "0.98", "content": "Heat"}], "type": "pronunciation"},
+      {"start_time": "1.36", "end_time": "1.65", "alternatives": [{"confidence": "0.97", "content": "two"}], "type": "pronunciation"},
+      {"start_time": "1.66", "end_time": "2.05", "alternatives": [{"confidence": "0.96", "content": "spoons"}], "type": "pronunciation"},
+      {"start_time": "2.06", "end_time": "2.25", "alternatives": [{"confidence": "0.99", "content": "of"}], "type": "pronunciation"},
+      {"start_time": "2.26", "end_time": "2.65", "alternatives": [{"confidence": "0.91", "content": "ghee"}], "type": "pronunciation"},
+      {"start_time": "2.66", "end_time": "2.85", "alternatives": [{"confidence": "0.98", "content": "and"}], "type": "pronunciation"},
+      {"start_time": "2.86", "end_time": "3.25", "alternatives": [{"confidence": "0.95", "content": "stir"}], "type": "pronunciation"},
+      {"start_time": "3.26", "end_time": "3.75", "alternatives": [{"confidence": "0.94", "content": "gently"}], "type": "pronunciation"},
+      {"alternatives": [{"confidence": "0.0", "content": "."}], "type": "punctuation"},
+
+      {"start_time": "8.20", "end_time": "8.55", "alternatives": [{"confidence": "0.96", "content": "Add"}], "type": "pronunciation"},
+      {"start_time": "8.56", "end_time": "9.00", "alternatives": [{"confidence": "0.84", "content": "thoda"}], "type": "pronunciation"},
+      {"start_time": "9.01", "end_time": "9.25", "alternatives": [{"confidence": "0.88", "content": "sa"}], "type": "pronunciation"},
+      {"start_time": "9.26", "end_time": "9.85", "alternatives": [{"confidence": "0.58", "content": "elaichi"}], "type": "pronunciation"},
+      {"start_time": "9.86", "end_time": "10.35", "alternatives": [{"confidence": "0.94", "content": "powder"}], "type": "pronunciation"},
+      {"alternatives": [{"confidence": "0.0", "content": "."}], "type": "punctuation"}
+    ]
+  }
+}

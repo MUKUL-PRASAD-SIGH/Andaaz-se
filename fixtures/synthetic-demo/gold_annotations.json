@@ -1,0 +1,245 @@
+{
+  "sessionId": "sess-demo-0001",
+  "status": "REVIEW_REQUIRED",
+  "languageCode": "hi-IN",
+  "draftVersion": 1,
+  "attributionText": "Synthetic Demo Storyboard Fixture (Andaaz Se Team)",
+  "rightsType": "licensed",
+  "transcriptSpans": [
+    {
+      "spanId": "span-001",
+      "text": "कड़ाही में दो चम्मच घी गरम करें और लगातार चलाते रहें",
+      "startMs": 1200,
+      "endMs": 5800,
+      "wordConfidence": 0.9482,
+      "languageCode": "hi-IN",
+      "rawItemRef": "results.items[0]..results.items[10]",
+      "words": [
+        {"word": "कड़ाही", "startMs": 1200, "endMs": 1750, "confidence": 0.96, "isLowConfidence": false, "rawItemRef": "results.items[0]"},
+        {"word": "दो", "startMs": 1960, "endMs": 2250, "confidence": 0.95, "isLowConfidence": false, "rawItemRef": "results.items[2]"},
+        {"word": "चम्मच", "startMs": 2260, "endMs": 2700, "confidence": 0.93, "isLowConfidence": false, "rawItemRef": "results.items[3]"},
+        {"word": "घी", "startMs": 2710, "endMs": 3050, "confidence": 0.94, "isLowConfidence": false, "rawItemRef": "results.items[4]"}
+      ],
+      "hasLowConfidenceWords": false
+    },
+    {
+      "spanId": "span-002",
+      "text": "अब थोड़ा सा इलायची पाउडर डालें",
+      "startMs": 9100,
+      "endMs": 12100,
+      "wordConfidence": 0.8583,
+      "languageCode": "hi-IN",
+      "rawItemRef": "results.items[12]..results.items[17]",
+      "words": [
+        {"word": "थोड़ा", "startMs": 9460, "endMs": 9950, "confidence": 0.91, "isLowConfidence": false, "rawItemRef": "results.items[13]"},
+        {"word": "सा", "startMs": 9960, "endMs": 10300, "confidence": 0.92, "isLowConfidence": false, "rawItemRef": "results.items[14]"},
+        {"word": "इलायची", "startMs": 10310, "endMs": 11050, "confidence": 0.52, "isLowConfidence": true, "rawItemRef": "results.items[15]"}
+      ],
+      "hasLowConfidenceWords": true
+    },
+    {
+      "spanId": "span-003",
+      "text": "धीरे से मिलाएं",
+      "startMs": 18000,
+      "endMs": 19450,
+      "wordConfidence": 0.96,
+      "languageCode": "hi-IN",
+      "rawItemRef": "results.items[19]..results.items[21]",
+      "words": [],
+      "hasLowConfidenceWords": false
+    }
+  ],
+  "frames": [
+    {
+      "timestampMs": 2000,
+      "frameKey": "frames/sess-demo-0001/frame-002000.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "GOOD",
+      "checksum": "sha256-0002000a",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    },
+    {
+      "timestampMs": 5000,
+      "frameKey": "frames/sess-demo-0001/frame-005000.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "GOOD",
+      "checksum": "sha256-0005000b",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    },
+    {
+      "timestampMs": 10500,
+      "frameKey": "frames/sess-demo-0001/frame-010500.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "GOOD",
+      "checksum": "sha256-0010500c",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    },
+    {
+      "timestampMs": 15000,
+      "frameKey": "frames/sess-demo-0001/frame-015000.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "GOOD",
+      "checksum": "sha256-0015000d",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    },
+    {
+      "timestampMs": 19000,
+      "frameKey": "frames/sess-demo-0001/frame-019000.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "OCCLUDED",
+      "checksum": "sha256-0019000e",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "obs-001",
+      "frameRefs": ["frames/sess-demo-0001/frame-002000.jpg", "frames/sess-demo-0001/frame-005000.jpg"],
+      "visibleIngredients": ["ghee-like melted fat"],
+      "visibleAction": "Appears to heat fat in kadhai and stir continuously with a ladle.",
+      "textureCue": "Fat appears melted and shimmering lightly.",
+      "gestureClass": "SMALL_SPOON",
+      "limitations": [],
+      "timestampWindowStartMs": 1000,
+      "timestampWindowEndMs": 6000
+    },
+    {
+      "observationId": "obs-002",
+      "frameRefs": ["frames/sess-demo-0001/frame-010500.jpg"],
+      "visibleIngredients": ["fine beige spice powder"],
+      "visibleAction": "Pinch-like gesture sprinkling fine powder into the pan.",
+      "textureCue": null,
+      "gestureClass": "PINCH",
+      "limitations": ["Exact weight cannot be determined from uncalibrated pinch."],
+      "timestampWindowStartMs": 8500,
+      "timestampWindowEndMs": 13000
+    },
+    {
+      "observationId": "obs-003",
+      "frameRefs": ["frames/sess-demo-0001/frame-015000.jpg"],
+      "visibleIngredients": ["white liquid resembling milk"],
+      "visibleAction": "White liquid poured into the pan without matching spoken narration.",
+      "textureCue": "Liquid begins simmering at edges.",
+      "gestureClass": "POUR",
+      "limitations": ["No matching speech span in nearby context window."],
+      "timestampWindowStartMs": 14000,
+      "timestampWindowEndMs": 16500
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "step-001",
+      "order": 1,
+      "instruction": "Heat 2 spoons of ghee in a kadhai and keep stirring continuously.",
+      "sourceLanguageQuote": "कड़ाही में दो चम्मच घी गरम करें और लगातार चलाते रहें",
+      "transcriptRefs": ["span-001"],
+      "frameRefs": ["frames/sess-demo-0001/frame-002000.jpg", "frames/sess-demo-0001/frame-005000.jpg"],
+      "observationRefs": ["obs-001"],
+      "evidenceLabel": "CORROBORATED",
+      "evidenceReason": "Spoken ghee heating and stirring aligns with frames at 2.0s and 5.0s.",
+      "quantity": {
+        "spokenText": "दो चम्मच",
+        "normalizedValue": null,
+        "unit": null,
+        "exactness": "SPOKEN_NONSTANDARD_VESSEL"
+      },
+      "cue": "Look for melted ghee shimmering before stirring.",
+      "gestureClass": "SMALL_SPOON",
+      "startMs": 1200,
+      "endMs": 5800,
+      "reviewStatus": "DRAFT",
+      "origin": "AI_GENERATED",
+      "version": 1,
+      "isFlagged": false,
+      "lastEditedBy": "AI"
+    },
+    {
+      "stepId": "step-002",
+      "order": 2,
+      "instruction": "Add a little cardamom powder (approximate pinch observed).",
+      "sourceLanguageQuote": "अब थोड़ा सा इलायची पाउडर डालें",
+      "transcriptRefs": ["span-002"],
+      "frameRefs": ["frames/sess-demo-0001/frame-010500.jpg"],
+      "observationRefs": ["obs-002"],
+      "evidenceLabel": "CORROBORATED",
+      "evidenceReason": "Spoken 'thoda sa' matches visible pinch gesture at 10.5s; low-confidence word 'इलायची' flagged.",
+      "quantity": {
+        "spokenText": "थोड़ा सा",
+        "normalizedValue": null,
+        "unit": null,
+        "exactness": "APPROXIMATE"
+      },
+      "cue": "Add only an approximate pinch; check low-confidence ingredient word 'इलायची'.",
+      "gestureClass": "PINCH",
+      "startMs": 9100,
+      "endMs": 12100,
+      "reviewStatus": "NEEDS_REVIEW",
+      "origin": "AI_GENERATED",
+      "version": 1,
+      "isFlagged": false,
+      "lastEditedBy": "AI"
+    },
+    {
+      "stepId": "step-003",
+      "order": 3,
+      "instruction": "Visual observation only: white liquid poured into pan (not narrated — review before keeping).",
+      "sourceLanguageQuote": null,
+      "transcriptRefs": [],
+      "frameRefs": ["frames/sess-demo-0001/frame-015000.jpg"],
+      "observationRefs": ["obs-003"],
+      "evidenceLabel": "VISUAL_ONLY",
+      "evidenceReason": "Pouring action seen at 15.0s without spoken instruction; requires human review.",
+      "quantity": {
+        "spokenText": null,
+        "normalizedValue": null,
+        "unit": null,
+        "exactness": "GESTURE_ONLY"
+      },
+      "cue": "Confirm whether milk or cream was poured at 15.0s.",
+      "gestureClass": "POUR",
+      "startMs": 14000,
+      "endMs": 16500,
+      "reviewStatus": "NEEDS_REVIEW",
+      "origin": "AI_GENERATED",
+      "version": 1,
+      "isFlagged": false,
+      "lastEditedBy": "AI"
+    },
+    {
+      "stepId": "step-004",
+      "order": 4,
+      "instruction": "Mix gently.",
+      "sourceLanguageQuote": "धीरे से मिलाएं",
+      "transcriptRefs": ["span-003"],
+      "frameRefs": [],
+      "observationRefs": [],
+      "evidenceLabel": "SPEECH_ONLY",
+      "evidenceReason": "Spoken instruction heard at 18.0s–19.4s; frame at 19.0s is occluded.",
+      "quantity": {
+        "spokenText": null,
+        "normalizedValue": null,
+        "unit": null,
+        "exactness": "UNSPECIFIED"
+      },
+      "cue": "Visual confirmation unavailable due to occluded frame.",
+      "gestureClass": "NONE",
+      "startMs": 18000,
+      "endMs": 19450,
+      "reviewStatus": "NEEDS_REVIEW",
+      "origin": "AI_GENERATED",
+      "version": 1,
+      "isFlagged": false,
+      "lastEditedBy": "AI"
+    }
+  ]
+}
