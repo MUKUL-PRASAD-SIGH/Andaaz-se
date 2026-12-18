@@ -4,6 +4,7 @@ import unittest
 
 from services.processor.transcript.segmenter import segment_transcribe_batch
 from services.processor.alignment.frame_selector import select_frames
+from services.processor.vision.prompts import build_frame_prompt
 
 
 class TranscribeBatchSystemTests(unittest.TestCase):
@@ -38,6 +39,13 @@ class TranscribeBatchSystemTests(unittest.TestCase):
         )
         self.assertEqual((selection.window_start_ms, selection.window_end_ms), (0, 9750))
         self.assertEqual(selection.frames[0].frame_key, "frame-cardamom")
+
+        frame_prompt = build_frame_prompt(
+            selection.frames[0].frame_key,
+            selection.frames[0].timestamp_ms,
+        )
+        self.assertIn("frame-cardamom", frame_prompt)
+        self.assertIn("1200 ms", frame_prompt)
 
 
 if __name__ == "__main__":
