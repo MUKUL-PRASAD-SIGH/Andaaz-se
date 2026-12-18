@@ -149,10 +149,15 @@ class PatchStepRequest(CamelBaseModel):
             raise ValueError("FLAG action requires flagReason")
         if self.action == StepPatchAction.MERGE and not self.merge_target_step_ids:
             raise ValueError("MERGE action requires at least one mergeTargetStepIds entry")
-        if self.action == StepPatchAction.SPLIT and len(self.split_instructions) < 2:
-            raise ValueError("SPLIT action requires at least two splitInstructions")
-        if self.action == StepPatchAction.ADD_EDITOR_STEP and not self.instruction:
-            raise ValueError("ADD_EDITOR_STEP action requires instruction")
+        if self.action == StepPatchAction.SPLIT:
+            cleaned_splits = [item.strip() for item in self.split_instructions if item.strip()]
+            if len(cleaned_splits) < 2:
+                raise ValueError("SPLIT action requires at least two non-empty splitInstructions")
+            self.split_instructions = cleaned_splits
+        if self.action == StepPatchAction.ADD_EDITOR_STEP and not (
+            self.instruction and self.instruction.strip()
+        ):
+            raise ValueError("ADD_EDITOR_STEP action requires non-empty instruction")
         return self
 
 

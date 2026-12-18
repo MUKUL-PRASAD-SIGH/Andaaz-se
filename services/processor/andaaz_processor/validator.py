@@ -39,17 +39,19 @@ from andaaz_shared import (
 
 DURATION_TOLERANCE_MS = 500
 
-# Matches standardized measurements such as "5g", "200 ml", "1/2 tsp", "½ tsp", "one teaspoon".
+# Matches standardized measurements or ungrounded times (e.g. "5g", "200 ml", "5 minutes").
 STANDARD_MEASUREMENT_REGEX = re.compile(
     r"(?:"
     r"(?:\b\d+(?:[./]\d+)?|[¼½¾⅓⅔])\s*"
     r"(?:g|gm|gms|gram|grams|kg|ml|l|litre|litres|liter|liters|"
     r"tsp|tbsp|teaspoon|teaspoons|tablespoon|tablespoons|oz|ounce|ounces|lb|lbs|"
+    r"min|mins|minute|minutes|sec|secs|second|seconds|hr|hrs|hour|hours|"
     r"°\s*[cf]|deg(?:rees?)?\s*[cf]|celsius|fahrenheit)"
     r"|"
     r"\b(?:one|two|three|four|five|half|quarter|ek|do|teen|aadha)\s+"
-    r"(?:gram|grams|kilogram|kilograms|ml|litre|litres|liter|liters|"
-    r"tsp|tbsp|teaspoon|teaspoons|tablespoon|tablespoons|ounce|ounces)"
+    r"(?:g|gm|gram|grams|kg|kilogram|kilograms|ml|litre|litres|liter|liters|"
+    r"tsp|tbsp|teaspoon|teaspoons|tablespoon|tablespoons|ounce|ounces|"
+    r"min|mins|minute|minutes|sec|secs|second|seconds|hr|hrs|hour|hours)"
     r")\b",
     re.IGNORECASE,
 )
@@ -127,10 +129,8 @@ def validate_session_creation(
             )
         )
 
-    if (
-        req.rights_type == RightsType.LICENSED
-        and req.source_url is not None
-        and not (req.source_url.startswith("https://") or req.source_url.startswith("http://"))
+    if req.source_url is not None and not (
+        req.source_url.startswith("https://") or req.source_url.startswith("http://")
     ):
         issues.append(
             ValidationIssue(

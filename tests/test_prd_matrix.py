@@ -24,6 +24,7 @@ from andaaz_shared import (
     Frame,
     FrameOrientation,
     FrameQualityLabel,
+    FrameSeekStatus,
     GestureClass,
     PatchStepRequest,
     ProcessingStatus,
@@ -85,8 +86,12 @@ def _setup_pipeline_session(
     vid_key = vid_url_resp.json()["objectKey"]
     storage.put_bytes(vid_key, b"fake-mp4-data", content_type="video/mp4")
 
-    manifest_frames = frames
-    if manifest_frames is None:
+    if frames is not None:
+        manifest_frames = [
+            f.model_copy(update={"frame_key": f"frames/{sid}/{f.frame_key.split('/')[-1]}"})
+            for f in frames
+        ]
+    else:
         manifest_frames = [
             Frame(
                 timestamp_ms=2000,
@@ -238,6 +243,26 @@ def test_t08_no_audio_track_avoids_fabricating_speech() -> None:
         and s.review_status == ReviewStatus.NEEDS_REVIEW
         for s in steps
     )
+
+    # T-08 should skip frames whose seekStatus == FAILED
+    failed_seek_frames = [
+        Frame(
+            timestamp_ms=1000,
+            frame_key="frames/sess-failseek/bad.jpg",
+            width=640,
+            height=360,
+            quality_label=FrameQualityLabel.GOOD,
+            checksum="sha256-failseek1",
+            seek_status=FrameSeekStatus.FAILED,
+        )
+    ]
+    st_f, rp_f, lg_f, sid_f = _setup_pipeline_session(has_audio=False, frames=failed_seek_frames)
+    PipelineProcessor(
+        storage=st_f, repo=rp_f, vision_fn=lambda **_kw: "{}", logger=lg_f
+    ).handle_transcription_complete(
+        session_id=sid_f, raw_transcribe_payload={"results": {"items": []}}, attempt=1
+    )
+    assert rp_f.get_steps(sid_f) == []
 
 
 def test_t09_no_usable_frames_forces_speech_only_path() -> None:
@@ -519,6 +544,16 @@ def test_t13_t14_t15_and_edit_retry_race_in_pipeline() -> None:
     with pytest.raises(VersionConflictError):
         proc2.handle_transcription_complete(
             session_id=sid, raw_transcribe_payload=raw_en, attempt=3
+        )
+    assert repo.get_session(sid).status == ProcessingStatus.APPROVED
+
+    # Stale worker retry returning malformed JSON AFTER approval must NOT mark FAILED_ANALYSIS
+    bad_retry_proc = PipelineProcessor(
+        storage=storage, repo=repo, vision_fn=lambda **_kw: "{malformed", logger=logger
+    )
+    with pytest.raises(VersionConflictError):
+        bad_retry_proc.handle_transcription_complete(
+            session_id=sid, raw_transcribe_payload=raw_en, attempt=4
         )
     assert repo.get_session(sid).status == ProcessingStatus.APPROVED
 

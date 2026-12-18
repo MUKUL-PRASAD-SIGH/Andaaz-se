@@ -389,7 +389,10 @@ def apply_step_patch(
                     "end_ms": max(ends) if ends else None,
                     "origin": merged_origin,
                     "review_status": merged_review_status,
+                    "is_flagged": False,
+                    "flag_reason": None,
                     "merged_from_step_ids": [s.step_id for s in to_merge],
+                    "split_from_step_id": None,
                     "version": target.version + 1,
                     "last_edited_by": "HUMAN",
                     "updated_at": now,
@@ -408,12 +411,22 @@ def apply_step_patch(
             )
             split_steps: list[RecipeStep] = []
             for idx, text in enumerate(req.split_instructions):
+                clean_text = text.strip()
+                if not clean_text:
+                    raise DomainError(
+                        ErrorCode.VALIDATION_ERROR,
+                        "splitInstructions cannot contain blank items.",
+                        status_code=422,
+                    )
                 split_steps.append(
                     target.model_copy(
                         update={
                             "step_id": f"{target.step_id}-s{idx + 1}-{uuid4().hex[:4]}",
-                            "instruction": text,
+                            "instruction": clean_text,
                             "review_status": split_review_status,
+                            "is_flagged": False,
+                            "flag_reason": None,
+                            "merged_from_step_ids": [],
                             "split_from_step_id": target.step_id,
                             "version": 1,
                             "last_edited_by": "HUMAN",

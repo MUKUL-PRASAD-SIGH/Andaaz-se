@@ -13,6 +13,7 @@ from .domain import (
     render_private_export,
     sanitize_log_context,
 )
+from .p2_bridge import map_p2_evidence_refs, map_p2_gesture, map_p2_quantity
 from .pipeline_stub import PipelineProcessor, parse_aws_transcribe_json
 from .validator import (
     DURATION_TOLERANCE_MS,
@@ -42,6 +43,9 @@ __all__ = [
     "apply_step_patch",
     "compute_session_review_status",
     "is_step_human_protected",
+    "map_p2_evidence_refs",
+    "map_p2_gesture",
+    "map_p2_quantity",
     "merge_worker_results_safely",
     "parse_aws_transcribe_json",
     "render_private_export",

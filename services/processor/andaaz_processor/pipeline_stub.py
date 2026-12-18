@@ -13,6 +13,8 @@ from andaaz_shared import (
     ErrorCode,
     EvidenceLabel,
     Frame,
+    FrameQualityLabel,
+    FrameSeekStatus,
     ProcessingJobRecord,
     ProcessingStatus,
     RawServiceArtifact,
@@ -341,6 +343,19 @@ class PipelineProcessor:
             if latest_session.status in TERMINAL_OR_DELETING_STATUSES:
                 self.repo.update_job_status(analysis_job_id, "CANCELLED")
                 raise SessionDeletedError(session_id, latest_session.status)
+            if (
+                latest_session.draft_version != job.target_draft_version
+                or latest_session.status
+                in (
+                    ProcessingStatus.APPROVED,
+                    ProcessingStatus.EXPORTED,
+                )
+            ):
+                raise VersionConflictError(
+                    "Stale worker write rejected: "
+                    f"expected draftVersion={job.target_draft_version}, "
+                    f"actual={latest_session.draft_version}"
+                )
 
             if not validation.valid or validation.parsed_document is None:
                 safe_err = SafeError(
@@ -432,7 +447,10 @@ class PipelineProcessor:
                     retryable=True,
                     stage=ProcessingStatus.ANALYZING,
                 )
-                if latest.status in (ProcessingStatus.ANALYZING, ProcessingStatus.TRANSCRIBED):
+                if (
+                    latest.status in (ProcessingStatus.ANALYZING, ProcessingStatus.TRANSCRIBED)
+                    and latest.draft_version == job.target_draft_version
+                ):
                     self.repo.update_session_status(
                         session_id, ProcessingStatus.FAILED_ANALYSIS, error=safe_err
                     )
@@ -556,7 +574,12 @@ class PipelineProcessor:
         # Provide reviewable empty/visual-only scaffold without fabricating speech steps (T-08)
         placeholder_steps: list[RecipeStep] = []
         if frames:
-            usable = [f for f in frames if f.quality_label.value != "UNUSABLE"]
+            usable = [
+                f
+                for f in frames
+                if f.quality_label != FrameQualityLabel.UNUSABLE
+                and f.seek_status != FrameSeekStatus.FAILED
+            ]
             if usable:
                 placeholder_steps.append(
                     RecipeStep(

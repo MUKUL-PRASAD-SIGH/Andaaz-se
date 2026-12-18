@@ -167,6 +167,40 @@ def test_full_http_e2e_journey_including_t13_upload_retry_and_export_delete() ->
     assert completed.status_code == 202
     assert completed.json()["status"] == "READY_TO_PROCESS"
 
+    # Idempotent retry of /complete with identical payload returns 202 with same jobId
+    completed_retry = client.post(
+        f"/v1/sessions/{sid}/complete",
+        headers=headers,
+        json={
+            "sourceVideoKey": v_key,
+            "durationSec": 26.0,
+            "frames": [
+                {
+                    "timestampMs": 2000,
+                    "frameKey": f_key,
+                    "width": 1280,
+                    "height": 720,
+                    "qualityLabel": "GOOD",
+                    "checksum": "sha256-0002000a",
+                }
+            ],
+        },
+    )
+    assert completed_retry.status_code == 202
+    assert completed_retry.json()["jobId"] == completed.json()["jobId"]
+
+    # Conflicting /complete payload returns 409
+    completed_diff = client.post(
+        f"/v1/sessions/{sid}/complete",
+        headers=headers,
+        json={
+            "sourceVideoKey": f"incoming/{sid}/other.mp4",
+            "durationSec": 26.0,
+            "frames": [],
+        },
+    )
+    assert completed_diff.status_code == 409
+
     # Run background processor
     raw_hi = json.loads((FIXTURES_DIR / "sample_hi_transcribe.json").read_text(encoding="utf-8"))
 

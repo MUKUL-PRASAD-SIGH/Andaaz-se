@@ -163,6 +163,29 @@ def test_validator_catches_ai_sneaking_numeric_unit_into_instruction_or_approxim
     assert not res.valid
     assert any("ungrounded measurement" in msg for msg in res.error_messages)
 
+    # Ungrounded cooking times invented in prose must also be rejected when not spoken
+    sneaky_time = doc.steps[0].model_copy(
+        update={
+            "instruction": "Cook cardamom for 5 minutes.",
+            "quantity": Quantity(spoken_text="thoda sa", exactness=QuantityExactness.APPROXIMATE),
+        }
+    )
+    assert not validate_recipe_document(
+        doc.model_copy(update={"steps": [sneaky_time]}), duration_sec=10.0
+    ).valid
+
+    # Spoken time present in source_language_quote is permitted
+    spoken_time = doc.steps[0].model_copy(
+        update={
+            "instruction": "Simmer for 2 minutes.",
+            "source_language_quote": "2 minutes tak pakayein",
+            "quantity": Quantity(spoken_text="thoda sa", exactness=QuantityExactness.APPROXIMATE),
+        }
+    )
+    assert validate_recipe_document(
+        doc.model_copy(update={"steps": [spoken_time]}), duration_sec=10.0
+    ).valid
+
     bad_measured = doc.steps[0].model_copy(
         update={
             "quantity": Quantity(
@@ -291,3 +314,14 @@ def test_session_creation_validation_gates() -> None:
     codes = {i.code for i in issues}
     assert ErrorCode.UNSUPPORTED_LANGUAGE in codes
     assert ErrorCode.RIGHTS_OR_CONSENT_MISSING in codes
+
+    _lang2, url_issues = validate_session_creation(
+        CreateSessionRequest(
+            language_code="hi-IN",
+            rights_type=RightsType.CREATOR_PERMISSION,
+            consent_confirmed=True,
+            attribution_text="Creator",
+            source_url="javascript:alert(1)",
+        )
+    )
+    assert any(i.path == "sourceUrl" for i in url_issues)

@@ -310,6 +310,25 @@ def create_app(
                     retryable=True,
                 )
 
+        if session.status == ProcessingStatus.READY_TO_PROCESS:
+            if (
+                session.source_video_key == req.source_video_key
+                and session.frame_count == len(req.frames)
+                and session.active_job_id is not None
+            ):
+                body = CompleteUploadResponse(
+                    session_id=session_id,
+                    status=session.status,
+                    job_id=session.active_job_id,
+                    accepted_frame_count=session.frame_count,
+                ).to_wire()
+                return JSONResponse(status_code=202, content=body)
+            raise DomainError(
+                ErrorCode.INVALID_STATE_TRANSITION,
+                f"Cannot complete upload from status '{session.status.value}'.",
+                status_code=409,
+            )
+
         if session.status not in (ProcessingStatus.CREATED, ProcessingStatus.UPLOADING):
             raise DomainError(
                 ErrorCode.INVALID_STATE_TRANSITION,

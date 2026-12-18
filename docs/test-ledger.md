@@ -1,7 +1,7 @@
 # Andaaz Se — P3 Test Ledger
 
 Owner: **P3 — Contracts, Domain Rules & QA**
-Last verified run: **65 passed** (`pytest`), `ruff check` & `ruff format --check` passed, `mypy --strict` (14 source files) passed, TypeScript `tsc --noEmit` passed, plus live `uvicorn` HTTP smoke & `hi-IN`/`en-IN` sample export runs.
+Last verified run: **69 passed** (`pytest`), `ruff check` & `ruff format --check` passed, `mypy --strict` (15 source files) passed, TypeScript `tsc --noEmit` passed, plus live `uvicorn` HTTP smoke & `hi-IN`/`en-IN` sample export runs.
 
 | Matrix ID | Scenario | Automated Test Coverage |
 |---|---|---|
@@ -22,4 +22,5 @@ Last verified run: **65 passed** (`pytest`), `ruff check` & `ruff format --check
 | **T-15** | Creator attribution required + in export | `tests/test_prd_matrix.py::test_t13_t14_t15_and_edit_retry_race_in_pipeline`, `tests/test_domain_and_races.py::test_private_export_requires_approval_and_escapes_html_attribution`, `tests/test_local_api_e2e.py` |
 | **Race** | Concurrent edits & human edit vs worker retry | `tests/test_domain_and_races.py::test_multithreaded_concurrent_patch_race_allows_only_one_winner`, `tests/test_prd_matrix.py::test_t13_t14_t15_and_edit_retry_race_in_pipeline` |
 | **Security** | Auth tokens, S3 prefixes, log PII scrub, no secrets | `tests/test_privacy_and_security.py` (all 4 tests), `tests/test_local_api_e2e.py::test_expired_presigned_url_and_cleanup_retry_paths` |
-| **Parity** | Python ↔ TS ↔ OpenAPI 3.1 ↔ HTTP JSON Schema | `tests/test_contracts_parity.py` (all 5 tests) + `tsc --noEmit` |
+| **Parity** | Python ↔ TS ↔ OpenAPI 3.1 ↔ HTTP JSON Schema | `tests/test_contracts_parity.py` (all 6 tests, including full TS/Python interface field parity) + `tsc --noEmit` |
+| **P2 Bridge** | P2 internal `types.py` / `QuantityEvidence` / `EvidenceDecision` → P3 contract | `tests/test_p2_bridge.py` (`LARGE_SPOON_OR_LADLE`, `"do chammach"`, unrelated frame stripping) |

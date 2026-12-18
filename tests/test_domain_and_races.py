@@ -118,6 +118,15 @@ def test_edit_approve_flag_merge_split_and_add_editor_step() -> None:
     assert len(steps) == 3
     assert [s.order for s in steps] == [1, 2, 3]
     assert steps[0].split_from_step_id == "step-1"
+    assert not steps[0].is_flagged and steps[0].flag_reason is None
+    assert not steps[1].is_flagged and steps[1].flag_reason is None
+
+    with pytest.raises(ValueError):
+        PatchStepRequest(
+            action=StepPatchAction.SPLIT,
+            expected_version=1,
+            split_instructions=["   ", "Only one real step"],
+        )
 
     # Merge the two split steps back together
     session, steps = apply_step_patch(

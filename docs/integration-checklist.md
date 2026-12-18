@@ -11,5 +11,5 @@
 ## Handoff Commands for Teammates
 
 - **P1 (Frontend):** Import types from `packages/shared/ts/` (`npm run typecheck`) and run against local mock server on `http://127.0.0.1:8000`.
-- **P2 (AI & Evidence):** Import models from `andaaz_shared` and plug your vision/alignment callable into `PipelineProcessor(vision_fn=...)` or validate JSON outputs via `validate_and_repair_model_json`.
+- **P2 (AI & Evidence):** Import models from `andaaz_shared` and plug your vision/alignment callable into `PipelineProcessor(vision_fn=...)`, normalize internal `services/processor/types.py` outputs using `map_p2_gesture`, `map_p2_quantity`, and `map_p2_evidence_refs` (`services/processor/andaaz_processor/p2_bridge.py`), and validate JSON outputs via `validate_and_repair_model_json`.
 - **P4 (AWS Platform):** Implement `ObjectStoragePort`, `SessionRepositoryPort`, and `AuditLogPort` from `services/api/local_mock/ports.py` against S3, DynamoDB, and CloudWatch, keeping `packages/shared/openapi.yaml` unchanged.

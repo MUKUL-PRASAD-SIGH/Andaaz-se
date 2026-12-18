@@ -22,21 +22,30 @@ from andaaz_shared import (
     ErrorCode,
     EvidenceLabel,
     ExportFormat,
+    Frame,
     FrameOrientation,
     FrameQualityLabel,
     FrameSeekStatus,
     GestureClass,
+    Observation,
     PatchStepRequest,
+    PatchStepResponse,
     ProcessingStatus,
+    Quantity,
     QuantityExactness,
     RecipeDocument,
     RecipeStep,
     ReviewStatus,
     RightsType,
     S3Prefix,
+    SafeError,
+    Session,
+    SessionStatusResponse,
     StepOrigin,
     StepPatchAction,
     SupportedLanguage,
+    TranscriptSpan,
+    TranscriptWord,
     UploadAssetType,
     UploadUrlRequest,
     UploadUrlResponse,
@@ -286,3 +295,43 @@ def test_live_http_responses_validate_against_openapi_schemas() -> None:
         if p.startswith("/v1/")
     }
     assert fastapi_paths == set(spec["paths"].keys())
+
+
+def _parse_ts_interfaces(ts_text: str) -> dict[str, set[str]]:
+    interfaces: dict[str, set[str]] = {}
+    iface_pattern = re.compile(r"export interface (\w+)\s*\{(.*?)\}", re.DOTALL)
+    field_pattern = re.compile(r"^\s*(\w+)\??\s*:", re.MULTILINE)
+    for match in iface_pattern.finditer(ts_text):
+        interfaces[match.group(1)] = set(field_pattern.findall(match.group(2)))
+    return interfaces
+
+
+def test_python_and_typescript_interface_fields_match() -> None:
+    ts_interfaces = {
+        **_parse_ts_interfaces((TS_DIR / "models.ts").read_text(encoding="utf-8")),
+        **_parse_ts_interfaces((TS_DIR / "api.ts").read_text(encoding="utf-8")),
+    }
+    py_models = {
+        "SafeError": SafeError,
+        "Session": Session,
+        "Frame": Frame,
+        "TranscriptWord": TranscriptWord,
+        "TranscriptSpan": TranscriptSpan,
+        "Observation": Observation,
+        "Quantity": Quantity,
+        "RecipeStep": RecipeStep,
+        "RecipeDocument": RecipeDocument,
+        "CreateSessionRequest": CreateSessionRequest,
+        "CreateSessionResponse": CreateSessionResponse,
+        "UploadUrlRequest": UploadUrlRequest,
+        "UploadUrlResponse": UploadUrlResponse,
+        "CompleteUploadRequest": CompleteUploadRequest,
+        "CompleteUploadResponse": CompleteUploadResponse,
+        "SessionStatusResponse": SessionStatusResponse,
+        "PatchStepRequest": PatchStepRequest,
+        "PatchStepResponse": PatchStepResponse,
+        "DeleteSessionResponse": DeleteSessionResponse,
+    }
+    for name, model in py_models.items():
+        py_wire_fields = {f.alias or k for k, f in model.model_fields.items()}
+        assert ts_interfaces[name] == py_wire_fields, f"Interface field mismatch in {name}"
