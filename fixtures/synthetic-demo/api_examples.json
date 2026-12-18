@@ -1,0 +1,77 @@
+{
+  "createSessionRequest": {
+    "languageCode": "hi-IN",
+    "rightsType": "creator_permission",
+    "consentConfirmed": true,
+    "sourceUrl": "https://example.invalid/creators/demo-clip",
+    "attributionText": "Synthetic Demo Storyboard Fixture (Andaaz Se Team)",
+    "retentionDays": 30
+  },
+  "createSessionResponse": {
+    "sessionId": "sess-demo-0001",
+    "ownerToken": "tok-example-shortlived",
+    "status": "CREATED",
+    "languageCode": "hi-IN",
+    "retentionUntil": "2027-01-17T00:00:00Z",
+    "createdAt": "2026-12-18T15:00:00Z"
+  },
+  "uploadUrlRequestVideo": {
+    "assetType": "VIDEO",
+    "fileName": "demo-halwa.mp4",
+    "contentType": "video/mp4",
+    "contentLengthBytes": 4200000
+  },
+  "uploadUrlResponseVideo": {
+    "objectKey": "incoming/sess-demo-0001/demo-halwa.mp4",
+    "uploadUrl": "http://127.0.0.1:8000/_local_s3_put/example-nonce.sig",
+    "method": "PUT",
+    "expiresAt": "2026-12-18T15:05:00Z",
+    "requiredHeaders": {
+      "Content-Type": "video/mp4"
+    }
+  },
+  "completeUploadRequest": {
+    "sourceVideoKey": "incoming/sess-demo-0001/demo-halwa.mp4",
+    "durationSec": 26.0,
+    "hasAudio": true,
+    "frames": [
+      {
+        "timestampMs": 2000,
+        "frameKey": "frames/sess-demo-0001/frame-002000.jpg",
+        "width": 1280,
+        "height": 720,
+        "qualityLabel": "GOOD",
+        "checksum": "sha256-0002000a",
+        "orientation": "landscape",
+        "seekStatus": "OK"
+      }
+    ]
+  },
+  "completeUploadResponse": {
+    "sessionId": "sess-demo-0001",
+    "status": "READY_TO_PROCESS",
+    "jobId": "sess-demo-0001:TRANSCRIBING:attempt-1",
+    "acceptedFrameCount": 1
+  },
+  "patchStepRequestApprove": {
+    "action": "APPROVE",
+    "expectedVersion": 1
+  },
+  "patchStepRequestEdit": {
+    "action": "EDIT",
+    "expectedVersion": 1,
+    "instruction": "Add a pinch of cardamom powder (human-verified).",
+    "quantity": {
+      "spokenText": "thoda sa",
+      "normalizedValue": null,
+      "unit": null,
+      "exactness": "APPROXIMATE"
+    }
+  },
+  "deleteSessionResponse": {
+    "sessionId": "sess-demo-0001",
+    "status": "DELETED",
+    "deletedObjectsCount": 6,
+    "message": "Source video, derived frames, transcripts, and metadata deleted."
+  }
+}

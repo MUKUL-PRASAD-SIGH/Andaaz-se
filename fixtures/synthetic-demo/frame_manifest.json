@@ -1,0 +1,56 @@
+{
+  "sessionId": "sess-demo-0001",
+  "durationSec": 26.0,
+  "frames": [
+    {
+      "timestampMs": 2000,
+      "frameKey": "frames/sess-demo-0001/frame-002000.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "GOOD",
+      "checksum": "sha256-0002000a",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    },
+    {
+      "timestampMs": 5000,
+      "frameKey": "frames/sess-demo-0001/frame-005000.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "GOOD",
+      "checksum": "sha256-0005000b",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    },
+    {
+      "timestampMs": 10500,
+      "frameKey": "frames/sess-demo-0001/frame-010500.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "GOOD",
+      "checksum": "sha256-0010500c",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    },
+    {
+      "timestampMs": 15000,
+      "frameKey": "frames/sess-demo-0001/frame-015000.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "GOOD",
+      "checksum": "sha256-0015000d",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    },
+    {
+      "timestampMs": 19000,
+      "frameKey": "frames/sess-demo-0001/frame-019000.jpg",
+      "width": 1280,
+      "height": 720,
+      "qualityLabel": "OCCLUDED",
+      "checksum": "sha256-0019000e",
+      "orientation": "landscape",
+      "seekStatus": "OK"
+    }
+  ]
+}

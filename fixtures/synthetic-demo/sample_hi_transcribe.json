@@ -1,0 +1,40 @@
+{
+  "jobName": "andaaz-synth-hi-001",
+  "accountId": "000000000000",
+  "status": "COMPLETED",
+  "results": {
+    "language_code": "hi-IN",
+    "transcripts": [
+      {
+        "transcript": "कड़ाही में दो चम्मच घी गरम करें और लगातार चलाते रहें। अब थोड़ा सा इलायची पाउडर डालें। धीरे से मिलाएं।"
+      }
+    ],
+    "items": [
+      {"start_time": "1.20", "end_time": "1.75", "alternatives": [{"confidence": "0.96", "content": "कड़ाही"}], "type": "pronunciation"},
+      {"start_time": "1.76", "end_time": "1.95", "alternatives": [{"confidence": "0.98", "content": "में"}], "type": "pronunciation"},
+      {"start_time": "1.96", "end_time": "2.25", "alternatives": [{"confidence": "0.95", "content": "दो"}], "type": "pronunciation"},
+      {"start_time": "2.26", "end_time": "2.70", "alternatives": [{"confidence": "0.93", "content": "चम्मच"}], "type": "pronunciation"},
+      {"start_time": "2.71", "end_time": "3.05", "alternatives": [{"confidence": "0.94", "content": "घी"}], "type": "pronunciation"},
+      {"start_time": "3.06", "end_time": "3.50", "alternatives": [{"confidence": "0.97", "content": "गरम"}], "type": "pronunciation"},
+      {"start_time": "3.51", "end_time": "3.90", "alternatives": [{"confidence": "0.95", "content": "करें"}], "type": "pronunciation"},
+      {"start_time": "3.95", "end_time": "4.20", "alternatives": [{"confidence": "0.92", "content": "और"}], "type": "pronunciation"},
+      {"start_time": "4.21", "end_time": "4.80", "alternatives": [{"confidence": "0.94", "content": "लगातार"}], "type": "pronunciation"},
+      {"start_time": "4.81", "end_time": "5.35", "alternatives": [{"confidence": "0.93", "content": "चलाते"}], "type": "pronunciation"},
+      {"start_time": "5.36", "end_time": "5.80", "alternatives": [{"confidence": "0.96", "content": "रहें"}], "type": "pronunciation"},
+      {"alternatives": [{"confidence": "0.0", "content": "।"}], "type": "punctuation"},
+
+      {"start_time": "9.10", "end_time": "9.45", "alternatives": [{"confidence": "0.97", "content": "अब"}], "type": "pronunciation"},
+      {"start_time": "9.46", "end_time": "9.95", "alternatives": [{"confidence": "0.91", "content": "थोड़ा"}], "type": "pronunciation"},
+      {"start_time": "9.96", "end_time": "10.30", "alternatives": [{"confidence": "0.92", "content": "सा"}], "type": "pronunciation"},
+      {"start_time": "10.31", "end_time": "11.05", "alternatives": [{"confidence": "0.52", "content": "इलायची"}], "type": "pronunciation"},
+      {"start_time": "11.06", "end_time": "11.65", "alternatives": [{"confidence": "0.89", "content": "पाउडर"}], "type": "pronunciation"},
+      {"start_time": "11.66", "end_time": "12.10", "alternatives": [{"confidence": "0.94", "content": "डालें"}], "type": "pronunciation"},
+      {"alternatives": [{"confidence": "0.0", "content": "।"}], "type": "punctuation"},
+
+      {"start_time": "18.00", "end_time": "18.55", "alternatives": [{"confidence": "0.95", "content": "धीरे"}], "type": "pronunciation"},
+      {"start_time": "18.56", "end_time": "18.80", "alternatives": [{"confidence": "0.97", "content": "से"}], "type": "pronunciation"},
+      {"start_time": "18.81", "end_time": "19.45", "alternatives": [{"confidence": "0.96", "content": "मिलाएं"}], "type": "pronunciation"},
+      {"alternatives": [{"confidence": "0.0", "content": "।"}], "type": "punctuation"}
+    ]
+  }
+}

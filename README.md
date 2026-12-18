@@ -292,6 +292,28 @@ The 36-hour schedule is maintained in [`plan.md`](plan.md). Key integration gate
 | T+34 | Demo rehearsal and fallback session ready |
 | T+36 | Submission-ready repo, deployed link, write-up and demo video |
 
+## Local Contracts, Mock API & QA Verification (P3)
+
+Frozen integration contracts and deterministic validation live on branch `person3`:
+
+- **Shared contracts:** [`packages/shared/openapi.yaml`](packages/shared/openapi.yaml), [`packages/shared/python/andaaz_shared/`](packages/shared/python/andaaz_shared/), and [`packages/shared/ts/`](packages/shared/ts/).
+- **Validator & domain engine:** [`services/processor/andaaz_processor/`](services/processor/andaaz_processor/).
+- **Local mock API & fake AWS adapters:** [`services/api/local_mock/`](services/api/local_mock/).
+- **Synthetic fixtures & P3 docs:** [`fixtures/synthetic-demo/`](fixtures/synthetic-demo/) and [`docs/`](docs/).
+
+Run the full local QA check suite (`ruff`, `mypy --strict`, `pytest`, `tsc --noEmit`):
+
+```powershell
+.\scripts\verify_p3.ps1
+```
+
+Start the local contract-compliant mock API server for P1/P2 integration:
+
+```powershell
+$env:PYTHONPATH="packages/shared/python;services/processor;services/api"
+.\.venv\Scripts\uvicorn.exe local_mock.app:app --reload --port 8000
+```
+
 ## License and source note
 
 This README describes the product and implementation plan derived from the team-provided *Andaaz Se PRD v2.0*. Add the project’s chosen software licence, creator attribution and any third-party asset licences before making the repository public. Do not imply that demo media is openly licensed unless its exact terms establish that.
