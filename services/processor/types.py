@@ -21,3 +21,11 @@ class GestureClass(str, Enum):
     SPRINKLE = "SPRINKLE"
     SCOOP = "SCOOP"
     UNCLEAR = "UNCLEAR"
+
+
+class QuantityExactness(str, Enum):
+    SPOKEN_MEASURE = "SPOKEN_MEASURE"
+    APPROXIMATE = "APPROXIMATE"
+    GESTURE_ONLY = "GESTURE_ONLY"
+    UNPARSED = "UNPARSED"
+    UNSPECIFIED = "UNSPECIFIED"

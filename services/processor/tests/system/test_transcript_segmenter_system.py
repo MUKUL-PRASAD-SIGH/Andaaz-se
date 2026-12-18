@@ -8,6 +8,7 @@ from services.processor.alignment.evidence_classifier import (
     EvidenceSignals,
     classify_evidence,
 )
+from services.processor.quantity.quantity_policy import interpret_quantity
 from services.processor.vision.prompts import build_frame_prompt
 from services.processor.vision.observation_parser import parse_observation
 
@@ -78,6 +79,14 @@ class TranscribeBatchSystemTests(unittest.TestCase):
         )
         self.assertEqual(decision.label.value, "CORROBORATED")
         self.assertEqual(decision.frame_refs, ("frame-cardamom",))
+
+        quantity = interpret_quantity(
+            segments[0].text,
+            gesture_class=observation.gesture_class,
+        )
+        self.assertEqual(quantity.exactness.value, "APPROXIMATE")
+        self.assertIsNone(quantity.normalized_value)
+        self.assertIsNone(quantity.unit)
 
 
 if __name__ == "__main__":
