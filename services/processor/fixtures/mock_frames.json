@@ -1,0 +1,6 @@
+[
+  {"timestampMs": 700, "frameKey": "frame-pot"},
+  {"timestampMs": 1200, "frameKey": "frame-cardamom"},
+  {"timestampMs": 5000, "frameKey": "frame-stir"},
+  {"timestampMs": 9800, "frameKey": "frame-outside-window"}
+]

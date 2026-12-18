@@ -32,3 +32,6 @@ Thumbs.db
 # Local test artifacts
 .tmp/
 *.log
+__pycache__/
+*.py[cod]
+/not_reveal/
