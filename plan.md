@@ -38,6 +38,21 @@
 
 Never cut privacy, rights, evidence provenance, uncertainty handling or validation.
 
+### Product direction beyond the MVP: Live Capture Companion
+
+The live companion is a separate interaction model and is **not part of the PRD-aligned 36-hour MVP**. The MVP remains upload → batch transcription → sampled-frame analysis → evidence alignment → human review. A live prototype is a stretch only after the T+24 deployed-MVP gate passes, all release-critical work remains on track, and P4 confirms the AWS path. The default is to defer it. Full live audio/video understanding, reconnection handling and repeated in-cook questions belong to a later version.
+
+If authorized as a stretch, keep it to one or two ambiguity types and a narrow prototype:
+
+1. Before recording, explain that audio is streamed and selected frames may be analyzed; obtain explicit rights/processing consent. Record with browser `MediaRecorder`; stream audio to Amazon Transcribe Streaming and sample video frames periodically or around candidate events.
+2. Treat partial transcript text as provisional. Do not trigger a question from a changing partial segment; use a completed segment or explicitly stable words. See [Amazon Transcribe streaming and partial results](https://docs.aws.amazon.com/transcribe/latest/dg/streaming-partial-results.html).
+3. Send selected timestamped still frames for analysis through an image-capable Bedrock model; this is sampled-frame analysis, not continuous video understanding. See [Amazon Bedrock Converse image input](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html).
+4. Let deterministic policy decide whether a useful detail remains unresolved. The model may propose a question, but it does not decide alone whether or when to interrupt.
+5. Queue questions until a pause; let the cook open the prompt or answer, postpone or skip it. Never treat detected silence as proof the cook is free to respond or infer that a cooking action is safe to interrupt.
+6. Store each answer as **cook-provided clarification** with its own answer timestamp and link to the original utterance/event. Preserve the original transcript and visual evidence unchanged; recipe steps must show that the added detail came from the cook. A clarification such as “one pinch” must not be silently converted into grams or teaspoons.
+
+The stretch must not delay, weaken or replace MVP privacy, rights, provenance, uncertainty, validation or human-review gates. If any core gate is at risk, defer the live work.
+
 ---
 
 ## 2. Team structure and single-owner boundaries
@@ -58,6 +73,17 @@ Use the actual names in the team chat/repo, but keep these role IDs stable throu
 - Never put AWS keys, account IDs or long-lived credentials in GitHub, frontend code or shared chat.
 - Frontend receives only short-lived, object-scoped presigned URLs. It never receives AWS credentials.
 - P4 shares endpoint URLs, resource configuration names, service smoke-test evidence and safe setup instructions—not secrets.
+
+### Conditional live-companion ownership (stretch only)
+
+| Owner | Added responsibility if the stretch is authorized |
+|---|---|
+| P1 | Browser recording, periodic/event-triggered frame capture, and a clarification UI with answer, postpone and skip actions. |
+| P2 | Detect a bounded set of unresolved ambiguities and propose concise questions; wait for stable transcript evidence and keep model suggestions subject to deterministic policy. |
+| P3 | Define a separate clarification contract with answer text, source, event link and answer timestamp; validate provenance through recipe synthesis and export. |
+| P4 | Verify and own any Transcribe Streaming, Bedrock, S3 or other AWS configuration and service integration. P4 remains the sole AWS owner. |
+
+P1–P3 still do not access AWS accounts, credentials, infrastructure or service configuration.
 
 ### Shared engineering rules
 
@@ -335,6 +361,7 @@ P3 maintains the test ledger. P1 owns UI/media tests, P2 owns AI/evidence tests,
 - [ ] Edit/review/approve states are clear.
 - [ ] Private export includes required attribution.
 - [ ] No AWS SDK, credentials or direct AWS account access in frontend work.
+- [ ] Stretch only: live capture and queued clarification controls are built only after authorization; the cook can postpone or skip every question.
 
 ### P2 — AI & evidence logic
 
@@ -347,6 +374,7 @@ P3 maintains the test ledger. P1 owns UI/media tests, P2 owns AI/evidence tests,
 - [ ] Gold annotations and mocked model tests are ready.
 - [ ] Output conforms to shared schema or fails safely after one repair attempt.
 - [ ] No custom training/fine-tuning during the hackathon.
+- [ ] Stretch only: ambiguity triggers use completed/stable transcript evidence; deterministic policy controls question eligibility; cook answers remain separate from original speech and model observations.
 
 ### P3 — Contracts, backend domain rules & QA
 
@@ -357,6 +385,7 @@ P3 maintains the test ledger. P1 owns UI/media tests, P2 owns AI/evidence tests,
 - [ ] Raw service outputs are separate from derived interpretation.
 - [ ] README, architecture, fixture gold annotations, attribution and test summary are ready.
 - [ ] No AWS Console/credentials/infrastructure access.
+- [ ] Stretch only: clarification answers have explicit cook-provided provenance, their own timestamps, and links to the source event; tests ensure they do not overwrite transcript or visual evidence.
 
 ### P4 — AWS only
 
@@ -369,6 +398,7 @@ P3 maintains the test ledger. P1 owns UI/media tests, P2 owns AI/evidence tests,
 - [ ] CloudWatch logs/metrics include session ID + stage but no private media/transcript content.
 - [ ] Amplify deployment works; cost, retention and deletion controls reviewed.
 - [ ] Only P4 handles AWS sign-in, credentials, resources and deployment.
+- [ ] Stretch only: verify streaming language/region/quota and integration feasibility before committing to a live prototype; P4 alone configures and operates AWS services.
 
 ### Demo asset + submission
 
@@ -391,6 +421,7 @@ P3 maintains the test ledger. P1 owns UI/media tests, P2 owns AI/evidence tests,
 - [ ] Choose printable HTML or Markdown export.
 - [ ] Set retention period (PRD suggests 30 days as a default example) and verify deletion.
 - [ ] Name product owner and final recipe reviewer.
+- [ ] Live companion is out of MVP by default; decide only at the T+24 gate whether a one- or two-ambiguity prototype is feasible without delaying release-critical work.
 
 ## 10. Blocker / fallback policy
 
@@ -402,6 +433,30 @@ P3 maintains the test ledger. P1 owns UI/media tests, P2 owns AI/evidence tests,
 | EventBridge event missed | P4 checks job state with scheduled reconciler | Reconcile via `GetTranscriptionJob`; keep handler idempotent |
 | Vision output malformed | P3 validator rejects and allows one repair attempt | Mark analysis failed/needs review; preserve raw output |
 | Time is running out | Freeze features at T+30 | Ship one reliable clip/language path; retain consent, provenance, uncertainty and human approval |
+| Live companion service, latency or interruption flow is not ready | P4 checks AWS feasibility; P1–P3 keep the core release on track | Defer the stretch; do not simulate live inference or present it as shipped |
+
+---
+
+## 11. Live Capture Companion — optional stretch specification
+
+This section records the future-facing interaction and acceptance checks. It does not change the current MVP definition of done, release gates or demo claims. The prototype is considered only after the T+24 gate and is abandoned if it threatens core acceptance, security review or rehearsal.
+
+### Example interaction
+
+1. The cook records a clip while speech is transcribed and a small set of timestamped frames is sampled.
+2. A stable utterance such as “thoda sa elaichi” is linked to the relevant visual context.
+3. If the MVP policy identifies an actionable ambiguity, the system queues one short question (for example, “What amount did you add?”).
+4. At a pause, the cook can answer, postpone or skip. The response is stored as cook-provided evidence with its own capture time and a link to the utterance.
+5. Recipe synthesis can use that answer while retaining the original wording and visibly marking the clarification source.
+
+### Stretch checks (not MVP release gates)
+
+- [ ] Explicit live-processing consent is recorded before streaming; stopping/deleting a session removes its source, transcript, sampled frames and clarification answers under the session's retention/deletion policy.
+- [ ] Provisional transcript revisions cannot create duplicate or premature questions; finalized segments are deduplicated.
+- [ ] A seeded quantity ambiguity can produce at most one useful clarification question, with no numeric amount inferred from a gesture or frame.
+- [ ] The cook can answer, postpone or skip; queued questions are not presented as a safety judgment about the cooking activity.
+- [ ] The original utterance, sampled-frame observations and cook answer remain separately identifiable and timestamped in the reviewed recipe/export.
+- [ ] If streaming or selected-frame inference fails, recording can finish and the clip can fall back to the existing asynchronous MVP workflow.
 
 ---
 
